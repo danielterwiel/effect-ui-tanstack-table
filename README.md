@@ -157,13 +157,20 @@ view: (h, model) =>
 
 Every number below is written by a script in this repository; the command is in the report it names.
 
-| Gate | Report | Command |
-| --- | --- | --- |
-| 1. Upstream tests, same premise | [PARITY.md](PARITY.md) | `bun run check` |
-| 2. The React original as the oracle, in Chromium | [ORACLE.md](ORACLE.md) | `bun run oracle` |
-| 3. Laws, models, mutants | [LAWS.md](LAWS.md), [GAPS.md](GAPS.md) | `bun run laws`, `bun run gap` |
-| 4. Screenshots of both, same states | [evidence/SCREENS.md](evidence/SCREENS.md) | `bun run screens` |
-| 5. Performance | [BENCH.md](BENCH.md) | `bun run bench` |
+| Gate | Measured | Report | Command |
+| --- | --- | --- | --- |
+| 1. Upstream tests, same premise | 36 upstream tests in 6 files: ported 26, adapted 0, not-applicable 0, not-exposed 10, failing 1 (listed above); lines unchanged 100.0% | [PARITY.md](PARITY.md) | `bun run parity` |
+| 2. The React original as the oracle, in Chromium | 18 hand-written scenarios and 50 generated sequences, 470 steps compared, 0 mismatches | [ORACLE.md](ORACLE.md) | `bun run oracle` |
+| 3. Laws, models, mutants | 9 laws, 9 models, 73 of 73 tests; mutants 182 of 223 killed = 81.6% (`@tanstack/oracles` 0.0.1) | [LAWS.md](LAWS.md), [GAPS.md](GAPS.md) | `bun run laws`, `bun run gap` |
+| 4. Screenshots of both, same states | 7 pairs: 6 identical, 1 differs by 2.63% (the pinned row under "Known differences"; the state carries it as an allowance with the reason) | [evidence/SCREENS.md](evidence/SCREENS.md) | `bun run screens` |
+| 5. Performance | Medians of 10 runs, original against port: first mount of 1,000 rows by 10 columns 97.9 ms / 92.1 ms; 200 sort toggles 3023.0 ms / 1932.3 ms; 200 page changes 296.0 ms / 223.1 ms; one long task a run on both sides in every case. Larger: the minimal consumer bundle is 88.4 kB gzip against 84.0 kB | [BENCH.md](BENCH.md) | `bun run bench` |
+
+What these do not prove:
+
+- The type tests in `test/native/types.test.ts` are this repository's own: upstream has none for the React package.
+- 41 mutants survive. 24 of them change a schema declaration of the two headless components, which Effect UI does not read at run time. The others change a first value that is overwritten before it is read, the direction of the counter that only has to change, `null` against `undefined` for an empty template, and the optional chaining on `changes`. [GAPS.md](GAPS.md) lists each.
+- The laws drive the table inside one synchronous step, so the core's automatic resets (a page reset after a filter, queued as a microtask) are covered by the oracle and the upstream tests, not by the laws.
+- Gate 4 and Gate 5 ran in one browser (the Chromium that agent-browser installs), on one machine.
 
 How Gate 1 keeps the upstream files unchanged: the four test files of exposed APIs under `test/tests/` are byte-identical to `upstream/tests/`. Their imports resolve to stand-ins in `test-support/`: `react` and its JSX runtime to a small function-component runtime (state, effects, memo) that runs each component body once per render, `@testing-library/react` to the harness, and `../src` to a `useTable` that mounts this package's `UseTable` and hands its table back to the component. So the assertions and the components are upstream's, and the code under test is `src/`.
 
