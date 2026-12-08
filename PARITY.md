@@ -20,7 +20,7 @@ Result: **PASS, with 1 original test(s) failing (1 entry in known-failing.json)*
 | Entries in known-failing.json that match no original test | 0 |
 | Of the ported and adapted: skipped or todo in the original too | 0 |
 | Fewer expect calls than the original, reason recorded | 0 |
-| Tests only in the port | 11 |
+| Tests only in the port | 15 |
 | Original lines unchanged, files with a counterpart | 100.0% (1,834 of 1,834) |
 | Problems | 0 |
 
@@ -64,7 +64,8 @@ Original files without tests that have a counterpart in the port.
 
 | File | Tests |
 | --- | --- |
+| `test/native/handlers.test.ts` | 3 |
 | `test/native/production.smoke.test.ts` | 1 |
 | `test/native/readme.test.ts` | 1 |
-| `test/native/table.test.ts` | 8 |
+| `test/native/table.test.ts` | 9 |
 | `test/native/types.test.ts` | 1 |

@@ -5,7 +5,7 @@ import type { CellData, RowData, TableFeatures } from "@tanstack/table-core"
 
 export type { FlexRenderProps }
 
-export type Rendered<Msg> = View.Input<Msg, any>
+export type Rendered<Msg> = View.Input<Msg, never>
 
 export type Renderable<TProps, Msg = any> =
   | Rendered<Msg>

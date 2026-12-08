@@ -16,7 +16,7 @@ var content = (h, rendered) => {
 var flexRender = (h, template, props) => content(h, flexRender$1(template, props));
 var FlexRender = (h, props) => content(h, FlexRender$1(props));
 // src/binding.ts
-var Message = UiSchema.TaggedEnum({ Notified: {} });
+var Message$1 = UiSchema.TaggedEnum({ Notified: {} });
 var anyOf = () => Schema.declare((_input) => true);
 var byReference = (value) => Equal.byReferenceUnsafe(value);
 var rethrow = (failure) => {
@@ -43,7 +43,7 @@ var select = (selection) => {
 };
 var watching = (selection, source = selection.source) => Subscription.direct("source", identityOf(source), null, (_context, controls) => {
 	const check = () => controls.enter(() => {
-		if (!shallow(selection.selected, read(selection))) controls.emit(Message.Notified());
+		if (!shallow(selection.selected, read(selection))) controls.emit(Message$1.Notified());
 	});
 	const subscription = source.subscribe(check);
 	return {
@@ -59,7 +59,7 @@ var Selecting = Component.define({
 		selection: anyOf(),
 		tick: Schema.Number
 	}),
-	message: Message
+	message: Message$1
 }).make({
 	init: ($) => ({
 		selection: byReference({
@@ -89,6 +89,34 @@ function Subscribe(h, call) {
 	});
 }
 // src/UseTable.ts
+var Message = UiSchema.TaggedEnum({
+	Notified: {},
+	Changed: {
+		key: Schema.String,
+		updater: anyOf()
+	}
+});
+var Event = UiSchema.TaggedEnum({ StateChanged: {
+	key: Schema.String,
+	updater: anyOf()
+} });
+var callbacksOf = (handle, changes) => Object.fromEntries(Object.keys(changes).map((key) => [`on${key.charAt(0).toUpperCase()}${key.slice(1)}Change`, handle.callbacks[key] ??= (updater) => {
+	const message = Message.Changed({
+		key,
+		updater
+	});
+	if (handle.send === void 0) handle.pending.push(message);
+	else handle.send(message);
+}]));
+var reporting = (handle) => Subscription.direct("changes", identityOf(handle), null, (_context, controls) => {
+	handle.send = (message) => controls.enter(() => controls.emit(message));
+	return {
+		close: () => {
+			handle.send = void 0;
+		},
+		start: () => handle.pending.splice(0).forEach((message) => controls.emit(message))
+	};
+});
 var makeHandle = ({ options, selector }) => {
 	const table = constructTable({
 		...options,
@@ -113,6 +141,9 @@ var makeHandle = ({ options, selector }) => {
 		selector,
 		selected: void 0,
 		rendered: false,
+		callbacks: {},
+		pending: [],
+		send: void 0,
 		options: void 0,
 		parts: void 0
 	});
@@ -124,19 +155,28 @@ var Binding = Component.define({
 		handle: anyOf(),
 		tick: Schema.Number
 	}),
-	message: Message
+	message: Message,
+	events: Event
 }).make({
 	init: ($) => ({
 		handle: makeHandle($.props.input),
 		tick: 0
 	}),
-	update: { Notified: ($) => $.evolve({ tick: (tick) => tick + 1 }) },
-	subscriptions: ({ model }) => [watching(model.handle)],
+	update: {
+		Notified: ($) => $.evolve({ tick: (tick) => tick + 1 }),
+		Changed: ($, { key, updater }) => $.emit(Event.StateChanged({
+			key,
+			updater
+		}))
+	},
+	subscriptions: ({ model }) => [watching(model.handle), reporting(model.handle)],
 	parts: (p, { handle }) => {
-		const { options, selector } = p.props.input;
+		const { changes, options, selector } = p.props.input;
+		const callbacks = changes === void 0 ? void 0 : callbacksOf(handle, changes);
 		table_setOptions(handle.table, (previous) => ({
 			...previous,
-			...options
+			...options,
+			...callbacks
 		}), { syncExternalState: false });
 		const controlled = handle.table.options.state;
 		const snapshot = handle.source.get();
@@ -160,9 +200,11 @@ var UseTable = (h, call) => Binding(h, {
 	key: call.key,
 	view: call.view,
 	fallback: call.fallback ?? rethrow,
+	onEmit: (event) => call.changes?.[event.key]?.(event.updater),
 	props: { input: byReference({
 		options: call.props,
-		selector: call.selector
+		selector: call.selector,
+		changes: call.changes
 	}) }
 });
 export { FlexRender, Subscribe, UseTable, flexRender };

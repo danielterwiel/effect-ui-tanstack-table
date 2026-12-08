@@ -19,5 +19,6 @@ export declare const Message: UiSchema.TaggedEnum<{
 export declare const anyOf: <A>() => Schema.declare<A, A>;
 export declare const byReference: <A extends object>(value: A) => A;
 export declare const rethrow: (failure: AsyncResult.Failure<never, unknown>) => never;
+export declare const identityOf: (value: object) => number;
 export declare const select: (selection: Selection) => unknown;
 export declare const watching: (selection: Selection, source?: Source<any>) => Subscription.Subscription<typeof Message.Type>;

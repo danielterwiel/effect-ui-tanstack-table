@@ -5,7 +5,7 @@ The Effect UI counterpart of `@tanstack/react-table`: a binding that lets an Eff
 | | |
 | --- | --- |
 | Derived from | `@tanstack/react-table` 9.3.1 (tag and commit in [UPSTREAM.md](UPSTREAM.md)), over `@tanstack/table-core` 9.3.1 and `@tanstack/store` 0.11.2, pinned exactly |
-| Kind | **minimal adapter** (145 lines by `bun run loc`, binding the framework-neutral core `@tanstack/table-core`). The React package's own code for the same surface is 116 lines counted the same way; its whole binding is 395 |
+| Kind | **minimal adapter** (177 lines by `bun run loc`, binding the framework-neutral core `@tanstack/table-core`). The React package's own code for the same surface is 116 lines counted the same way; its whole binding is 395 |
 | Tests | **upstream's own tests**, copied byte-identical into `upstream/` and ported into `test/tests/`; plus `test/native/`, which was written for this repository and tests the binding's own call shape, with type tests of its signatures (`test/native/types.test.ts`). Upstream has no type tests for the React package |
 | Runs on | `effect` 4.2.1 (peer dependency). No React at run time. |
 
@@ -94,42 +94,37 @@ export const People = Html.component({ name: "People", model: Schema.Null, messa
 | `ReactTable<TFeatures, TData, TSelected>` | `EffectTable<TFeatures, TData, TSelected>` |
 | a template that returns JSX | a template that returns text, a number, a view, or a function of the helper: `(context) => (h: Html.H<Msg>) => h.strong.children(…)`. `flexRender` calls that function with the `h` it was given |
 | `onClick={() => table.nextPage()}` | `.on("click", () => { table.nextPage(); return undefined })`: the table's own store is the state, and the binding draws again when it changes |
-| `state: { sorting }` with `onSortingChange: setSorting` | `state: { sorting: model.sorting }`, and the handler sends the next value as a message (below) |
+| `state: { sorting }` with `onSortingChange: setSorting` | `state: { sorting: model.sorting }` with `changes: { sorting: (updater) => Message.SortingChanged({ updater }) }` (below) |
 
-State in the owner's Model. The core calls `onSortingChange` synchronously inside `toggleSorting()`, so the handler can read the next value and return it as a message:
+State in the owner's Model. In React the caller passes `onSortingChange: setSorting`. Here `changes` names the slices to report, and each change comes up as a message of the owner, whoever caused it: a handler, or the core itself (a page index reset, a column resize):
 
 ```ts
-view: (h, model) => {
-  let changed: SortingState | undefined
-  return UseTable(h, {
-    props: {
-      features,
-      columns,
-      data,
-      state: { sorting: model.sorting },
-      onSortingChange: (updater) => {
-        changed = functionalUpdate(updater, model.sorting)
-      }
-    },
+const Message = UiSchema.TaggedEnum({ SortingChanged: { updater: Schema.declare((u): u is Updater<SortingState> => true) } })
+
+update: { SortingChanged: ($, { updater }) => $.evolve({ sorting: (old) => functionalUpdate(updater, old) }) },
+view: (h, model) =>
+  UseTable(h, {
+    props: { features, columns, data, state: { sorting: model.sorting } },
+    changes: { sorting: (updater) => Message.SortingChanged({ updater }) },
     view: (table) =>
       h.button.on("click", () => {
-        changed = undefined
         table.getColumn("name")?.toggleSorting()
-        return changed === undefined ? undefined : Message.SortingChanged({ sorting: changed })
+        return undefined
       }).children("Sort by name")
   })
-}
 ```
+
+`changes: { sorting: … }` sets the core's `onSortingChange` option (and `pagination` sets `onPaginationChange`, and so on) to a callback that sends the message. A slice in `state` without an entry in `changes` and without an `on…Change` option of its own is read-only, as in React.
 
 ## Exposed surface
 
 | Export | What it is | Upstream counterpart |
 | --- | --- | --- |
-| `UseTable` | Keeps one core table for the life of the component, gives it the options of every render, and draws again when the selected state changes. The table the `view` closure gets has `state` (the selection, the whole state without a selector), `options`, `Subscribe` and `FlexRender` | `useTable` |
+| `UseTable` | Keeps one core table for the life of the component, gives it the options of every render, and draws again when the selected state changes. The table the `view` closure gets has `state` (the selection, the whole state without a selector), `options`, `Subscribe` and `FlexRender`. `changes` turns the core's `on…Change` callbacks into messages of the owner | `useTable`; `changes` has no counterpart, React passes a state setter |
 | `Subscribe` | Draws its `view` again only when the selected value of `source` (an atom or a store) changes | `Subscribe` |
 | `FlexRender` | Renders the header, cell or footer template of a column; picks `aggregatedCell` for an aggregated cell and nothing for a placeholder cell | `FlexRender` |
 | `flexRender` | Renders one template with its props | `flexRender` |
-| `EffectTable`, `UseTableCall`, `SubscribeCallWithStore`, `SubscribeCallWithSourceIdentity`, `SubscribeCallWithSourceWithSelector`, `SubscribeSource`, `FlexRenderProps`, `Renderable`, `Rendered` | types of the above | `ReactTable`, `SubscribePropsWithStore`, `SubscribePropsWithSourceIdentity`, `SubscribePropsWithSourceWithSelector`, `SubscribeSource`, `FlexRenderProps`, `Renderable` |
+| `EffectTable`, `UseTableCall`, `StateChanges`, `SubscribeCallWithStore`, `SubscribeCallWithSourceIdentity`, `SubscribeCallWithSourceWithSelector`, `SubscribeSource`, `FlexRenderProps`, `Renderable`, `Rendered` | types of the above | `ReactTable`, `SubscribePropsWithStore`, `SubscribePropsWithSourceIdentity`, `SubscribePropsWithSourceWithSelector`, `SubscribeSource`, `FlexRenderProps`, `Renderable` |
 | everything `@tanstack/table-core` exports | `tableFeatures`, the features (`rowSortingFeature`, `columnFilteringFeature`, …), the row model factories (`createSortedRowModel`, …), `sortFns`, `filterFns`, `createColumnHelper`, `functionalUpdate`, `stockFeatures`, and every type (`ColumnDef`, `Row`, `Cell`, `Header`, `Table`, `TableState`, `SortingState`, …). Re-exported, not rewritten | the same re-export in `@tanstack/react-table` |
 
 ## What is missing
@@ -154,7 +149,7 @@ view: (h, model) => {
 - **A template is called, not mounted.** React renders a function template as a component (`<Comp {...props} />`), so it may use hooks and has its own identity; it also accepts `React.memo` and `React.forwardRef` objects. Here `flexRender` calls the template with its props and uses what it returns. The upstream test of memo and forwardRef templates passes because the stand-in for `React.memo` and `React.forwardRef` in `test-support/` returns a plain function.
 - **A template that draws elements returns a function of the helper.** `(context) => (h) => h.strong.children(…)`, because an Effect UI view is built with the owner's `h`. A template may also return text, a number (drawn as text), `null`, or a view built elsewhere.
 - **A row, cell, header or column given to a child component as a prop does not make that child draw again when only the table's state changed.** The core keeps the same row object across a selection or sorting change, and Effect UI skips a child whose props are equal. Pass the state the child shows as plain props next to the row (`{ row, selected: row.getIsSelected() }`), or draw rows inside the table's `view` closure. `test/native/table.test.ts` shows both. React has the same trap with `React.memo`.
-- **Event handlers.** An Effect UI handler gets a plain payload, not the DOM event, so the core's `getToggleSortingHandler()` and its relatives, which read `event.shiftKey` or `event.target.checked`, get that payload. Call the method the handler would call (`column.toggleSorting(undefined, payload.shift)`, `row.toggleSelected(checked)`).
+- **Event handlers.** An Effect UI handler gets a plain payload, not the DOM event. The core's handlers read a few fields of the event, so give them a plain object with those fields: `column.getToggleSortingHandler()?.({ shiftKey: payload.shift })` on `click`, `row.getToggleSelectedHandler()({ target: { checked } })` on `change`, `header.getResizeHandler()({ type: "mousedown", clientX: payload.x })` on `mousedown` (the core then listens on the document itself until the mouse is released). `test/native/handlers.test.ts` and the oracle's port side do exactly this. Or call the method the handler would call (`column.toggleSorting()`, `row.toggleSelected(checked)`).
 - **Server rendering.** `HtmlServer.renderToHtml` of a view that calls `UseTable` works and writes Effect UI's own component boundary comments; the stand-in for `react-dom/server` in `test-support/` removes them before the upstream assertions compare markup.
 
 ## Proof

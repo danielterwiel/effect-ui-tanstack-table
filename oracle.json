@@ -1,0 +1,230 @@
+{
+  "chromium": "156.0.8078.4",
+  "options": {
+    "includeClass": false,
+    "includeStyle": false,
+    "generatedIds": [
+      ":r[0-9a-z]+:",
+      "«r[0-9a-z]+»",
+      "_r_[0-9a-z]+_"
+    ]
+  },
+  "ignore": [
+    {
+      "kind": "attribute",
+      "name": "value",
+      "selector": "input[type=text]",
+      "reason": "React mirrors the value of a controlled input into the value attribute; Effect UI sets the property only. The value property is compared."
+    },
+    {
+      "kind": "attribute",
+      "name": "checked",
+      "selector": "input[type=checkbox]",
+      "reason": "React writes a checked attribute on a checkbox that is mounted checked; Effect UI sets the property only. The checked property is compared."
+    }
+  ],
+  "builtInIgnore": [
+    {
+      "kind": "element",
+      "selector": "head, script, style, link, template, noscript",
+      "reason": "not rendered content"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "first paint of the default grid",
+      "subject": "grid",
+      "clock": "real",
+      "steps": 0,
+      "stepsCompared": 0,
+      "mismatch": null
+    },
+    {
+      "name": "a header sorts ascending, descending and back to unsorted",
+      "subject": "grid",
+      "clock": "real",
+      "steps": 5,
+      "stepsCompared": 5,
+      "mismatch": null
+    },
+    {
+      "name": "Shift and Enter on a second header adds it to the sorting",
+      "subject": "grid",
+      "clock": "real",
+      "steps": 5,
+      "stepsCompared": 5,
+      "mismatch": null
+    },
+    {
+      "name": "the global filter narrows the rows and puts the page back to the first",
+      "subject": "grid",
+      "clock": "real",
+      "steps": 5,
+      "stepsCompared": 5,
+      "mismatch": null
+    },
+    {
+      "name": "a column filter and the status buttons from the faceted values",
+      "subject": "grid",
+      "clock": "real",
+      "steps": 5,
+      "stepsCompared": 5,
+      "mismatch": null
+    },
+    {
+      "name": "pagination and page size",
+      "subject": "grid",
+      "clock": "real",
+      "steps": 11,
+      "stepsCompared": 11,
+      "mismatch": null
+    },
+    {
+      "name": "row selection, one row and the page",
+      "subject": "grid",
+      "clock": "real",
+      "steps": 8,
+      "stepsCompared": 8,
+      "mismatch": null
+    },
+    {
+      "name": "the keyboard checks a row",
+      "subject": "grid",
+      "clock": "real",
+      "steps": 7,
+      "stepsCompared": 7,
+      "mismatch": null
+    },
+    {
+      "name": "expansion of one row and of all rows",
+      "subject": "grid",
+      "clock": "real",
+      "steps": 7,
+      "stepsCompared": 7,
+      "mismatch": null
+    },
+    {
+      "name": "column visibility, order and pinning",
+      "subject": "grid",
+      "clock": "real",
+      "steps": 8,
+      "stepsCompared": 8,
+      "mismatch": null
+    },
+    {
+      "name": "column sizes by a button and by a drag on the resize handle",
+      "subject": "grid",
+      "clock": "real",
+      "steps": 5,
+      "stepsCompared": 5,
+      "mismatch": null
+    },
+    {
+      "name": "a pinned row stays on top through sorting and paging",
+      "subject": "grid",
+      "clock": "real",
+      "steps": 5,
+      "stepsCompared": 5,
+      "mismatch": null
+    },
+    {
+      "name": "a journey through every feature",
+      "subject": "grid",
+      "clock": "real",
+      "steps": 14,
+      "stepsCompared": 14,
+      "mismatch": null
+    },
+    {
+      "name": "ten columns and forty rows",
+      "subject": "grid",
+      "clock": "real",
+      "steps": 6,
+      "stepsCompared": 6,
+      "mismatch": null
+    },
+    {
+      "name": "first paint with the state in the owner",
+      "subject": "controlled",
+      "clock": "real",
+      "steps": 0,
+      "stepsCompared": 0,
+      "mismatch": null
+    },
+    {
+      "name": "a journey through every feature with the state in the owner",
+      "subject": "controlled",
+      "clock": "real",
+      "steps": 14,
+      "stepsCompared": 14,
+      "mismatch": null
+    },
+    {
+      "name": "the owner gets each change once: sorting, filter, selection, expansion, sizes",
+      "subject": "controlled",
+      "clock": "real",
+      "steps": 10,
+      "stepsCompared": 10,
+      "mismatch": null
+    },
+    {
+      "name": "the core puts the page back itself when a filter changes, and the owner hears it",
+      "subject": "controlled",
+      "clock": "real",
+      "steps": 5,
+      "stepsCompared": 5,
+      "mismatch": null
+    }
+  ],
+  "generated": [
+    {
+      "name": "random steps on the grid",
+      "subject": "grid",
+      "clock": "real",
+      "seed": 20261208,
+      "path": null,
+      "sequencesRequested": 20,
+      "sequencesRun": 20,
+      "longestSequence": 12,
+      "stepsCompared": 151,
+      "shrinks": 0,
+      "counterexample": null,
+      "mismatch": null
+    },
+    {
+      "name": "random steps with the state in the owner",
+      "subject": "controlled",
+      "clock": "real",
+      "seed": 20261208,
+      "path": null,
+      "sequencesRequested": 20,
+      "sequencesRun": 20,
+      "longestSequence": 12,
+      "stepsCompared": 151,
+      "shrinks": 0,
+      "counterexample": null,
+      "mismatch": null
+    },
+    {
+      "name": "random steps on ten columns",
+      "subject": "grid",
+      "clock": "real",
+      "seed": 20261208,
+      "path": null,
+      "sequencesRequested": 10,
+      "sequencesRun": 10,
+      "longestSequence": 10,
+      "stepsCompared": 48,
+      "shrinks": 0,
+      "counterexample": null,
+      "mismatch": null
+    }
+  ],
+  "problems": [],
+  "totals": {
+    "handWritten": 18,
+    "generatedSequences": 50,
+    "stepsCompared": 470,
+    "mismatches": 0
+  }
+}

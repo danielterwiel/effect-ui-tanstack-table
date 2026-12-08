@@ -16,7 +16,7 @@
     "knownFailingOutsideOriginals": 0,
     "skippedUpstream": 0,
     "fewerExpectsWithReason": 0,
-    "extraPortTests": 11,
+    "extraPortTests": 15,
     "pairedUpstreamLines": 1834,
     "pairedUnchangedLines": 1834,
     "problems": 0
@@ -837,6 +837,10 @@
   ],
   "portOnlyFiles": [
     {
+      "file": "test/native/handlers.test.ts",
+      "tests": 3
+    },
+    {
       "file": "test/native/production.smoke.test.ts",
       "tests": 1
     },
@@ -846,7 +850,7 @@
     },
     {
       "file": "test/native/table.test.ts",
-      "tests": 8
+      "tests": 9
     },
     {
       "file": "test/native/types.test.ts",

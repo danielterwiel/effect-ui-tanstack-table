@@ -12,7 +12,8 @@ import type {
   RowSelectionState,
   SortingState,
   Table,
-  TableState
+  TableState,
+  Updater
 } from "../../src/index.ts"
 import { columns, features, helper, people } from "./fixture.ts"
 import type { Person } from "./fixture.ts"
@@ -48,9 +49,9 @@ const inferredFromTheRegistry = () =>
       const header = table.getHeaderGroups()[0]!.headers[0]!
       expectTypeOf(header).toExtend<Header<Features, Person>>()
       expectTypeOf(header.column.getIsSorted()).toEqualTypeOf<false | "asc" | "desc">()
-      expectTypeOf(table.FlexRender(h, { cell })).toEqualTypeOf<View.Input<"clicked", any>>()
-      expectTypeOf(FlexRender(h, { header })).toEqualTypeOf<View.Input<"clicked", any>>()
-      expectTypeOf(FlexRender(h, { footer: header })).toEqualTypeOf<View.Input<"clicked", any>>()
+      expectTypeOf(table.FlexRender(h, { cell })).toEqualTypeOf<View.Input<"clicked", never>>()
+      expectTypeOf(FlexRender(h, { header })).toEqualTypeOf<View.Input<"clicked", never>>()
+      expectTypeOf(FlexRender(h, { footer: header })).toEqualTypeOf<View.Input<"clicked", never>>()
       // @ts-expect-error one of cell, header and footer, never two
       FlexRender(h, { cell, header })
       // @ts-expect-error a cell is not a header
@@ -99,6 +100,24 @@ const rejected = () => {
     view: () => h.span
   })
 }
+
+const reported = () =>
+  UseTable(h, {
+    props: { features, columns, data: people },
+    changes: {
+      sorting: (updater) => {
+        expectTypeOf(updater).toEqualTypeOf<Updater<SortingState>>()
+        return "clicked" as const
+      },
+      pagination: (updater) => {
+        expectTypeOf(updater).toEqualTypeOf<Updater<PaginationState>>()
+        return undefined
+      },
+      // @ts-expect-error the registry has no expanding feature, so there is no such slice to report
+      expanded: () => undefined
+    },
+    view: () => h.span
+  })
 
 const subscribed = (table: EffectTable<Features, Person, null>) => {
   const atom = createAtom<RowSelectionState>({})
@@ -161,7 +180,7 @@ const templates = () => {
   // @ts-expect-error a person has no such key
   helper.accessor("email", {})
   expectTypeOf(flexRender(h, (props: { readonly value: number }) => props.value, { value: 1 })).toEqualTypeOf<
-    View.Input<"clicked", any>
+    View.Input<"clicked", never>
   >()
   // @ts-expect-error the props must be the ones the template takes
   flexRender(h, (props: { readonly value: number }) => props.value, { value: "one" })
@@ -169,7 +188,7 @@ const templates = () => {
 
 describe("types of the binding", () => {
   it("are checked by the compiler; the functions above are never called", () => {
-    expect([inferredFromTheRegistry, selected, nullSelection, rejected, subscribed, templates]).toHaveLength(6)
+    expect([inferredFromTheRegistry, selected, nullSelection, rejected, reported, subscribed, templates]).toHaveLength(7)
     expectTypeOf(inferredFromTheRegistry).returns.toEqualTypeOf<View.Child<"clicked", never>>()
     expectTypeOf(subscribed).returns.toEqualTypeOf<View.Child<"clicked", never>>()
   })

@@ -8,4 +8,4 @@ export type {
   SubscribeSource
 } from "./Subscribe.ts"
 export { UseTable } from "./UseTable.ts"
-export type { EffectTable, SubscribeCallWithStore, UseTableCall } from "./UseTable.ts"
+export type { EffectTable, StateChanges, SubscribeCallWithStore, UseTableCall } from "./UseTable.ts"

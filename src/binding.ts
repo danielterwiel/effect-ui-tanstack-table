@@ -28,7 +28,7 @@ export const rethrow = (failure: AsyncResult.Failure<never, unknown>): never => 
 const identities = new WeakMap<object, number>()
 let identityCount = 0
 
-const identityOf = (value: object): number => {
+export const identityOf = (value: object): number => {
   const known = identities.get(value)
   if (known !== undefined) return known
   identityCount++

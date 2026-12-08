@@ -1,14 +1,14 @@
 import { Schema } from "effect"
 import type { AsyncResult } from "effect/reactivity"
-import { Component } from "effect/ui"
+import { Component, Subscription, UiSchema } from "effect/ui"
 import type { View } from "effect/ui"
 import { batch, createAtom, shallow } from "@tanstack/store"
 import { constructTable } from "@tanstack/table-core"
-import type { CellData, RowData, Table, TableFeatures, TableOptions, TableState } from "@tanstack/table-core"
+import type { CellData, RowData, Table, TableFeatures, TableOptions, TableState, Updater } from "@tanstack/table-core"
 import { createRenderPhaseSource, renderPhaseReactivity } from "@tanstack/table-core/reactivity"
 import type { RenderPhaseSource } from "@tanstack/table-core/reactivity"
 import { table_publishExternalState, table_setOptions } from "@tanstack/table-core/static-functions"
-import { anyOf, byReference, Message, rethrow, select, watching } from "./binding.ts"
+import { anyOf, byReference, identityOf, rethrow, select, watching } from "./binding.ts"
 import type { Selection } from "./binding.ts"
 import { FlexRender } from "./FlexRender.ts"
 import type { FlexRenderProps, Rendered } from "./FlexRender.ts"
@@ -49,6 +49,12 @@ export type EffectTable<
   readonly state: Readonly<TSelected>
 }
 
+export type StateChanges<TFeatures extends TableFeatures, Msg> = {
+  readonly [K in keyof TableState<TFeatures>]?:
+    | ((updater: Updater<TableState<TFeatures>[K]>) => Msg | undefined)
+    | undefined
+}
+
 export interface UseTableCall<
   TFeatures extends TableFeatures,
   TData extends RowData,
@@ -60,6 +66,7 @@ export interface UseTableCall<
   readonly key?: string | undefined
   readonly props: TableOptions<TFeatures, TData>
   readonly selector?: ((state: TableState<TFeatures>) => TSelected) | undefined
+  readonly changes?: StateChanges<TFeatures, NoInfer<Msg>> | undefined
   readonly view: (table: EffectTable<TFeatures, TData, TSelected>) => View.Content<NoInfer<Msg>, RV>
   readonly fallback?: ((failure: AsyncResult.Failure<never, unknown>) => View.Content<NoInfer<Msg>, RF>) | undefined
 }
@@ -67,14 +74,45 @@ export interface UseTableCall<
 interface Input {
   readonly options: TableOptions<any, any>
   readonly selector: ((state: any) => unknown) | undefined
+  readonly changes: Readonly<Record<string, unknown>> | undefined
 }
+
+const Message = UiSchema.TaggedEnum({ Notified: {}, Changed: { key: Schema.String, updater: anyOf<unknown>() } })
+
+const Event = UiSchema.TaggedEnum({ StateChanged: { key: Schema.String, updater: anyOf<unknown>() } })
 
 interface Handle extends Selection {
   readonly table: Table<any, any>
   readonly source: RenderPhaseSource<any>
+  readonly callbacks: Record<string, (updater: unknown) => void>
+  readonly pending: Array<typeof Message.Type>
+  send: ((message: typeof Message.Type) => void) | undefined
   options: TableOptions<any, any> | undefined
   parts: unknown
 }
+
+const callbacksOf = (handle: Handle, changes: Readonly<Record<string, unknown>>) =>
+  Object.fromEntries(
+    Object.keys(changes).map((key) => [
+      `on${key.charAt(0).toUpperCase()}${key.slice(1)}Change`,
+      handle.callbacks[key] ??= (updater) => {
+        const message = Message.Changed({ key, updater })
+        if (handle.send === undefined) handle.pending.push(message)
+        else handle.send(message)
+      }
+    ])
+  )
+
+const reporting = (handle: Handle): Subscription.Subscription<typeof Message.Type> =>
+  Subscription.direct("changes", identityOf(handle), null, (_context, controls) => {
+    handle.send = (message) => controls.enter(() => controls.emit(message))
+    return {
+      close: () => {
+        handle.send = undefined
+      },
+      start: () => handle.pending.splice(0).forEach((message) => controls.emit(message))
+    }
+  })
 
 const makeHandle = ({ options, selector }: Input): Handle => {
   const table = constructTable<any, any>({
@@ -92,6 +130,9 @@ const makeHandle = ({ options, selector }: Input): Handle => {
     selector,
     selected: undefined,
     rendered: false,
+    callbacks: {},
+    pending: [],
+    send: undefined,
     options: undefined,
     parts: undefined
   })
@@ -101,14 +142,21 @@ const Binding = Component.define({
   name: "UseTable",
   props: anyOf<{ readonly input: Input }>(),
   model: Schema.Struct({ handle: anyOf<Handle>(), tick: Schema.Number }),
-  message: Message
+  message: Message,
+  events: Event
 }).make({
   init: ($) => ({ handle: makeHandle($.props.input), tick: 0 }),
-  update: { Notified: ($) => $.evolve({ tick: (tick) => tick + 1 }) },
-  subscriptions: ({ model }) => [watching(model.handle)],
+  update: {
+    Notified: ($) => $.evolve({ tick: (tick) => tick + 1 }),
+    Changed: ($, { key, updater }) => $.emit(Event.StateChanged({ key, updater }))
+  },
+  subscriptions: ({ model }) => [watching(model.handle), reporting(model.handle)],
   parts: (p, { handle }) => {
-    const { options, selector } = p.props.input
-    table_setOptions(handle.table, (previous) => ({ ...previous, ...options }), { syncExternalState: false })
+    const { changes, options, selector } = p.props.input
+    const callbacks = changes === undefined ? undefined : callbacksOf(handle, changes)
+    table_setOptions(handle.table, (previous) => ({ ...previous, ...options, ...callbacks }), {
+      syncExternalState: false
+    })
     const controlled = handle.table.options.state
     const snapshot = handle.source.get()
     const before = handle.selected
@@ -141,5 +189,9 @@ export const UseTable = <
     key: call.key,
     view: call.view,
     fallback: call.fallback ?? rethrow,
-    props: { input: byReference<Input>({ options: call.props as never, selector: call.selector }) }
+    onEmit: (event: typeof Event.Type) =>
+      (call.changes as Record<string, ((updater: unknown) => Msg | undefined) | undefined> | undefined)?.[event.key]?.(
+        event.updater
+      ),
+    props: { input: byReference<Input>({ options: call.props as never, selector: call.selector, changes: call.changes }) }
   })

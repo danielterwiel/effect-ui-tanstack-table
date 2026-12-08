@@ -4,4 +4,4 @@ export type { FlexRenderProps, Renderable, Rendered } from "./FlexRender.js";
 export { Subscribe } from "./Subscribe.js";
 export type { SubscribeCallWithSourceIdentity, SubscribeCallWithSourceWithSelector, SubscribeSource } from "./Subscribe.js";
 export { UseTable } from "./UseTable.js";
-export type { EffectTable, SubscribeCallWithStore, UseTableCall } from "./UseTable.js";
+export type { EffectTable, StateChanges, SubscribeCallWithStore, UseTableCall } from "./UseTable.js";

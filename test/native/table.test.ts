@@ -6,7 +6,7 @@ import { fireEvent, render, screen } from "effect-ui-harness"
 import { createAtom } from "@tanstack/store"
 import { describe, expect, it } from "vitest"
 import { FlexRender, flexRender, functionalUpdate, Subscribe, UseTable } from "../../src/index.ts"
-import type { EffectTable, PaginationState, SortingState, TableState } from "../../src/index.ts"
+import type { EffectTable, PaginationState, SortingState, TableState, Updater } from "../../src/index.ts"
 import { anyOf, columns, features, names, people } from "./fixture.ts"
 import type { Person } from "./fixture.ts"
 
@@ -99,46 +99,46 @@ describe("UseTable with the table's own state", () => {
 })
 
 describe("UseTable with state in the owner's Model", () => {
-  const Message = UiSchema.TaggedEnum({ SortingChanged: { sorting: anyOf<SortingState>() } })
+  const Message = UiSchema.TaggedEnum({
+    SortingChanged: { updater: anyOf<Updater<SortingState>>() },
+    PaginationChanged: { updater: anyOf<Updater<PaginationState>>() }
+  })
   const seen: { table: Roster | undefined } = { table: undefined }
 
   const Owned = Html.component({
     name: "Owned",
     props: Schema.Struct({}),
-    model: Schema.Struct({ sorting: anyOf<SortingState>() }),
+    model: Schema.Struct({ sorting: anyOf<SortingState>(), pagination: anyOf<PaginationState>() }),
     message: Message
   }).make({
-    init: () => ({ sorting: [] }),
-    update: { SortingChanged: ($, { sorting }) => $.set({ sorting }) },
-    view: (h, model) => {
-      let changed: SortingState | undefined
-      return UseTable(h, {
+    init: () => ({ sorting: [], pagination: { pageIndex: 0, pageSize: 10 } }),
+    update: {
+      SortingChanged: ($, { updater }) => $.evolve({ sorting: (old) => functionalUpdate(updater, old) }),
+      PaginationChanged: ($, { updater }) => $.evolve({ pagination: (old) => functionalUpdate(updater, old) })
+    },
+    view: (h, model) =>
+      UseTable(h, {
         key: "table",
-        props: {
-          features,
-          columns,
-          data: people,
-          state: { sorting: model.sorting },
-          onSortingChange: (updater) => {
-            changed = functionalUpdate(updater, model.sorting)
-          }
+        props: { features, columns, data: people, state: { sorting: model.sorting, pagination: model.pagination } },
+        changes: {
+          sorting: (updater) => Message.SortingChanged({ updater }),
+          pagination: (updater) => Message.PaginationChanged({ updater })
         },
         view: (table) => {
           seen.table = table
           return h.div.children(
             grid(h, table, (id) => () => {
-              changed = undefined
               table.getColumn(id)?.toggleSorting()
-              return changed === undefined ? undefined : Message.SortingChanged({ sorting: changed })
+              return undefined
             }),
-            h.output.attr("aria-label", "Sorting").children(JSON.stringify(model.sorting))
+            h.output.attr("aria-label", "Sorting").children(JSON.stringify(model.sorting)),
+            h.output.attr("aria-label", "Pagination").children(JSON.stringify(model.pagination))
           )
         }
       })
-    }
   })
 
-  it("sends the next state as a message, draws from the Model and publishes it to the table's atoms", () => {
+  it("gets each change as a message, draws from the Model and publishes it to the table's atoms", () => {
     const { container } = render(Owned)
     click("Sort by age")
     expect(status("Sorting")).toBe("[{\"id\":\"age\",\"desc\":true}]")
@@ -147,6 +147,17 @@ describe("UseTable with state in the owner's Model", () => {
     expect(names(container)).toEqual(["Linus", "Ada", "Grace"])
     expect(seen.table?.state.sorting).toEqual([{ id: "age", desc: false }])
     expect(seen.table?.baseAtoms.sorting.get()).toEqual([{ id: "age", desc: false }])
+  })
+
+  it("applies changes made outside a handler in order, each to the Model the one before left", () => {
+    const { container } = render(Owned)
+    seen.table?.setPageSize(1)
+    seen.table?.setPageIndex((old) => old + 1)
+    seen.table?.setPageIndex((old) => old + 1)
+    fireEvent.click(document.body, { bubbles: true })
+    expect(status("Pagination")).toBe("{\"pageIndex\":2,\"pageSize\":1}")
+    expect(names(container)).toEqual(["Linus"])
+    expect(seen.table?.state.pagination).toEqual({ pageIndex: 2, pageSize: 1 })
   })
 })
 
