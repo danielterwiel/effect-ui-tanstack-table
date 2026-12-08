@@ -3,7 +3,7 @@ import { Component, Subscription, UiSchema, View } from "effect/ui";
 import { FlexRender as FlexRender$1, flexRender as flexRender$1 } from "@tanstack/table-core/flex-render";
 import { Cause, Equal, Schema } from "effect";
 import { batch, createAtom, shallow } from "@tanstack/store";
-import { createRenderPhaseSource, renderPhaseReactivity } from "@tanstack/table-core/reactivity";
+import { renderPhaseReactivity } from "@tanstack/table-core/reactivity";
 import { table_publishExternalState, table_setOptions } from "@tanstack/table-core/static-functions";
 export * from "@tanstack/table-core";
 // src/FlexRender.ts
@@ -137,7 +137,7 @@ var makeHandle = ({ options, selector }) => {
 	});
 	return byReference({
 		table,
-		source: createRenderPhaseSource(table.store, shallow),
+		source: table.store,
 		selector,
 		selected: void 0,
 		rendered: false,
@@ -179,11 +179,9 @@ var Binding = Component.define({
 			...callbacks
 		}), { syncExternalState: false });
 		const controlled = handle.table.options.state;
-		const snapshot = handle.source.get();
 		const before = handle.selected;
 		handle.selector = selector;
 		const state = select(handle);
-		handle.source.markCommitted(snapshot);
 		table_publishExternalState(handle.table, controlled ?? null, shallow);
 		if (handle.options !== options || before !== state || handle.parts === void 0) {
 			handle.options = options;

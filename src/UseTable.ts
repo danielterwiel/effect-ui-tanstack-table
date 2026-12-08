@@ -5,8 +5,7 @@ import type { View } from "effect/ui"
 import { batch, createAtom, shallow } from "@tanstack/store"
 import { constructTable } from "@tanstack/table-core"
 import type { CellData, RowData, Table, TableFeatures, TableOptions, TableState, Updater } from "@tanstack/table-core"
-import { createRenderPhaseSource, renderPhaseReactivity } from "@tanstack/table-core/reactivity"
-import type { RenderPhaseSource } from "@tanstack/table-core/reactivity"
+import { renderPhaseReactivity } from "@tanstack/table-core/reactivity"
 import { table_publishExternalState, table_setOptions } from "@tanstack/table-core/static-functions"
 import { anyOf, byReference, identityOf, rethrow, select, watching } from "./binding.ts"
 import type { Selection } from "./binding.ts"
@@ -83,7 +82,6 @@ const Event = UiSchema.TaggedEnum({ StateChanged: { key: Schema.String, updater:
 
 interface Handle extends Selection {
   readonly table: Table<any, any>
-  readonly source: RenderPhaseSource<any>
   readonly callbacks: Record<string, (updater: unknown) => void>
   readonly pending: Array<typeof Message.Type>
   send: ((message: typeof Message.Type) => void) | undefined
@@ -126,7 +124,7 @@ const makeHandle = ({ options, selector }: Input): Handle => {
   })
   return byReference<Handle>({
     table,
-    source: createRenderPhaseSource(table.store, shallow),
+    source: table.store,
     selector,
     selected: undefined,
     rendered: false,
@@ -158,11 +156,9 @@ const Binding = Component.define({
       syncExternalState: false
     })
     const controlled = handle.table.options.state
-    const snapshot = handle.source.get()
     const before = handle.selected
     handle.selector = selector
     const state = select(handle)
-    handle.source.markCommitted(snapshot)
     table_publishExternalState(handle.table, controlled ?? null, shallow)
     if (handle.options !== options || before !== state || handle.parts === undefined) {
       handle.options = options

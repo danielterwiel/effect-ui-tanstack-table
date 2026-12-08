@@ -1,4 +1,4 @@
 {
-  "sources": ["src/index.ts"],
+  "sources": ["src/binding.ts", "src/Subscribe.ts", "src/FlexRender.ts", "src/UseTable.ts"],
   "seed": 1
 }

@@ -1,0 +1,72 @@
+{
+  "files": 2,
+  "properties": [
+    {
+      "id": "binding.draws",
+      "file": "laws/binding.oracle.test.ts",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "id": "flex.render",
+      "file": "laws/binding.oracle.test.ts",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "id": "binding.failures",
+      "file": "laws/binding.oracle.test.ts",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "id": "table.sorting",
+      "file": "laws/state.oracle.test.ts",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "id": "table.filtering",
+      "file": "laws/state.oracle.test.ts",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "id": "table.pagination",
+      "file": "laws/state.oracle.test.ts",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "id": "table.selection",
+      "file": "laws/state.oracle.test.ts",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "id": "table.expansion",
+      "file": "laws/state.oracle.test.ts",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "id": "table.owner",
+      "file": "laws/state.oracle.test.ts",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0
+    }
+  ],
+  "tests": 73,
+  "passed": 73,
+  "failed": 0,
+  "failures": []
+}

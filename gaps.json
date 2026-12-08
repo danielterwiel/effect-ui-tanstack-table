@@ -1,0 +1,487 @@
+{
+  "run": "5d277387435c",
+  "inputs": "4 source files, 2 oracle files, 0 ordinary test files, 0 authored mutants, seed 1, pool threads",
+  "seed": 1,
+  "sources": [
+    "src/binding.ts",
+    "src/Subscribe.ts",
+    "src/FlexRender.ts",
+    "src/UseTable.ts"
+  ],
+  "provisional": false,
+  "baseline": [
+    {
+      "file": "laws/binding.oracle.test.ts",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "laws/state.oracle.test.ts",
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "total": 223,
+  "killed": 182,
+  "outcomes": {
+    "killed": 182,
+    "setup-error": 5,
+    "unreached": 1,
+    "survived": 35
+  },
+  "gaps": [
+    {
+      "id": "binding.ts:M3",
+      "source": "src/binding.ts",
+      "line": 20,
+      "function": "anyOf",
+      "operator": "value-undefined",
+      "original": "Schema.declare((_input: unknown): _input is A => true)",
+      "replacement": "undefined",
+      "outcome": "setup-error",
+      "detail": "Cannot read properties of undefined (reading 'ast')"
+    },
+    {
+      "id": "binding.ts:M4",
+      "source": "src/binding.ts",
+      "line": 20,
+      "function": "anyOf",
+      "operator": "bool-flip",
+      "original": "true",
+      "replacement": "false",
+      "outcome": "unreached",
+      "detail": null
+    },
+    {
+      "id": "Subscribe.ts:M3",
+      "source": "src/Subscribe.ts",
+      "line": 38,
+      "function": "Selecting",
+      "operator": "field-drop",
+      "original": "props: anyOf<{ readonly input: Input }>()",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "Subscribe.ts:M4",
+      "source": "src/Subscribe.ts",
+      "line": 38,
+      "function": "Selecting",
+      "operator": "value-undefined",
+      "original": "anyOf<{ readonly input: Input }>()",
+      "replacement": "undefined",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "Subscribe.ts:M5",
+      "source": "src/Subscribe.ts",
+      "line": 39,
+      "function": "Selecting",
+      "operator": "field-drop",
+      "original": "model: Schema.Struct({ selection: anyOf<Selection>(), tick: Schema.Number })",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "Subscribe.ts:M6",
+      "source": "src/Subscribe.ts",
+      "line": 39,
+      "function": "Selecting",
+      "operator": "value-undefined",
+      "original": "Schema.Struct({ selection: anyOf<Selection>(), tick: Schema.Number })",
+      "replacement": "undefined",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "Subscribe.ts:M7",
+      "source": "src/Subscribe.ts",
+      "line": 39,
+      "function": "Selecting",
+      "operator": "field-drop",
+      "original": "selection: anyOf<Selection>()",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "Subscribe.ts:M8",
+      "source": "src/Subscribe.ts",
+      "line": 39,
+      "function": "Selecting",
+      "operator": "value-undefined",
+      "original": "anyOf<Selection>()",
+      "replacement": "undefined",
+      "outcome": "setup-error",
+      "detail": "Cannot read properties of undefined (reading 'ast')"
+    },
+    {
+      "id": "Subscribe.ts:M9",
+      "source": "src/Subscribe.ts",
+      "line": 39,
+      "function": "Selecting",
+      "operator": "field-drop",
+      "original": "tick: Schema.Number",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "Subscribe.ts:M10",
+      "source": "src/Subscribe.ts",
+      "line": 40,
+      "function": "Selecting",
+      "operator": "field-drop",
+      "original": "message: Message",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "Subscribe.ts:M14",
+      "source": "src/Subscribe.ts",
+      "line": 43,
+      "function": "init",
+      "operator": "field-drop",
+      "original": "selected: undefined",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "Subscribe.ts:M15",
+      "source": "src/Subscribe.ts",
+      "line": 43,
+      "function": "init",
+      "operator": "field-drop",
+      "original": "rendered: false",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "Subscribe.ts:M16",
+      "source": "src/Subscribe.ts",
+      "line": 43,
+      "function": "init",
+      "operator": "bool-flip",
+      "original": "false",
+      "replacement": "true",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "Subscribe.ts:M22",
+      "source": "src/Subscribe.ts",
+      "line": 46,
+      "function": "tick",
+      "operator": "arithmetic-swap",
+      "original": "+",
+      "replacement": "-",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "FlexRender.ts:M20",
+      "source": "src/FlexRender.ts",
+      "line": 22,
+      "function": "content",
+      "operator": "return-undefined",
+      "original": "null",
+      "replacement": "undefined",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M2",
+      "source": "src/UseTable.ts",
+      "line": 79,
+      "function": "Message",
+      "operator": "field-drop",
+      "original": "Notified: {}",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M4",
+      "source": "src/UseTable.ts",
+      "line": 79,
+      "function": "Message",
+      "operator": "field-drop",
+      "original": "key: Schema.String",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M5",
+      "source": "src/UseTable.ts",
+      "line": 79,
+      "function": "Message",
+      "operator": "field-drop",
+      "original": "updater: anyOf<unknown>()",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M6",
+      "source": "src/UseTable.ts",
+      "line": 79,
+      "function": "Message",
+      "operator": "value-undefined",
+      "original": "anyOf<unknown>()",
+      "replacement": "undefined",
+      "outcome": "setup-error",
+      "detail": "Cannot read properties of undefined (reading 'ast')"
+    },
+    {
+      "id": "UseTable.ts:M9",
+      "source": "src/UseTable.ts",
+      "line": 81,
+      "function": "Event",
+      "operator": "field-drop",
+      "original": "key: Schema.String",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M10",
+      "source": "src/UseTable.ts",
+      "line": 81,
+      "function": "Event",
+      "operator": "field-drop",
+      "original": "updater: anyOf<unknown>()",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M11",
+      "source": "src/UseTable.ts",
+      "line": 81,
+      "function": "Event",
+      "operator": "value-undefined",
+      "original": "anyOf<unknown>()",
+      "replacement": "undefined",
+      "outcome": "setup-error",
+      "detail": "Cannot read properties of undefined (reading 'ast')"
+    },
+    {
+      "id": "UseTable.ts:M25",
+      "source": "src/UseTable.ts",
+      "line": 105,
+      "function": "reporting",
+      "operator": "value-undefined",
+      "original": "identityOf(handle)",
+      "replacement": "undefined",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M49",
+      "source": "src/UseTable.ts",
+      "line": 128,
+      "function": "makeHandle",
+      "operator": "field-drop",
+      "original": "selector",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M50",
+      "source": "src/UseTable.ts",
+      "line": 129,
+      "function": "makeHandle",
+      "operator": "field-drop",
+      "original": "selected: undefined",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M51",
+      "source": "src/UseTable.ts",
+      "line": 130,
+      "function": "makeHandle",
+      "operator": "field-drop",
+      "original": "rendered: false",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M52",
+      "source": "src/UseTable.ts",
+      "line": 130,
+      "function": "makeHandle",
+      "operator": "bool-flip",
+      "original": "false",
+      "replacement": "true",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M55",
+      "source": "src/UseTable.ts",
+      "line": 133,
+      "function": "makeHandle",
+      "operator": "field-drop",
+      "original": "send: undefined",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M56",
+      "source": "src/UseTable.ts",
+      "line": 134,
+      "function": "makeHandle",
+      "operator": "field-drop",
+      "original": "options: undefined",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M57",
+      "source": "src/UseTable.ts",
+      "line": 135,
+      "function": "makeHandle",
+      "operator": "field-drop",
+      "original": "parts: undefined",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M60",
+      "source": "src/UseTable.ts",
+      "line": 141,
+      "function": "Binding",
+      "operator": "field-drop",
+      "original": "props: anyOf<{ readonly input: Input }>()",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M61",
+      "source": "src/UseTable.ts",
+      "line": 141,
+      "function": "Binding",
+      "operator": "value-undefined",
+      "original": "anyOf<{ readonly input: Input }>()",
+      "replacement": "undefined",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M62",
+      "source": "src/UseTable.ts",
+      "line": 142,
+      "function": "Binding",
+      "operator": "field-drop",
+      "original": "model: Schema.Struct({ handle: anyOf<Handle>(), tick: Schema.Number })",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M63",
+      "source": "src/UseTable.ts",
+      "line": 142,
+      "function": "Binding",
+      "operator": "value-undefined",
+      "original": "Schema.Struct({ handle: anyOf<Handle>(), tick: Schema.Number })",
+      "replacement": "undefined",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M64",
+      "source": "src/UseTable.ts",
+      "line": 142,
+      "function": "Binding",
+      "operator": "field-drop",
+      "original": "handle: anyOf<Handle>()",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M65",
+      "source": "src/UseTable.ts",
+      "line": 142,
+      "function": "Binding",
+      "operator": "value-undefined",
+      "original": "anyOf<Handle>()",
+      "replacement": "undefined",
+      "outcome": "setup-error",
+      "detail": "Cannot read properties of undefined (reading 'ast')"
+    },
+    {
+      "id": "UseTable.ts:M66",
+      "source": "src/UseTable.ts",
+      "line": 142,
+      "function": "Binding",
+      "operator": "field-drop",
+      "original": "tick: Schema.Number",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M67",
+      "source": "src/UseTable.ts",
+      "line": 143,
+      "function": "Binding",
+      "operator": "field-drop",
+      "original": "message: Message",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M68",
+      "source": "src/UseTable.ts",
+      "line": 144,
+      "function": "Binding",
+      "operator": "field-drop",
+      "original": "events: Event",
+      "replacement": "",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M77",
+      "source": "src/UseTable.ts",
+      "line": 148,
+      "function": "tick",
+      "operator": "arithmetic-swap",
+      "original": "+",
+      "replacement": "-",
+      "outcome": "survived",
+      "detail": null
+    },
+    {
+      "id": "UseTable.ts:M113",
+      "source": "src/UseTable.ts",
+      "line": 189,
+      "function": "onEmit",
+      "operator": "optional-chain",
+      "original": "?.",
+      "replacement": ".",
+      "outcome": "survived",
+      "detail": null
+    }
+  ]
+}

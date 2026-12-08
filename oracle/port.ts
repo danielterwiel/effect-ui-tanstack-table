@@ -40,7 +40,7 @@ const quiet = (run: () => unknown) => (): undefined => {
   return undefined
 }
 
-const gridView = <Msg>(h: Html.H<Msg>, table: EffectTable<Features, Person>) => {
+export const gridView = <Msg>(h: Html.H<Msg>, table: EffectTable<Features, Person>) => {
   const name = table.getColumn("firstName")
   const status = table.getColumn("status")
   const age = table.getColumn("age")
@@ -171,7 +171,7 @@ const gridView = <Msg>(h: Html.H<Msg>, table: EffectTable<Features, Person>) => 
   )
 }
 
-const options = (params: Params, data: ReadonlyArray<Person>) => ({
+export const tableOptions = (params: Pick<Params, "wide">, data: ReadonlyArray<Person>) => ({
   features,
   columns: params.wide ? wide : narrow,
   data,
@@ -192,7 +192,7 @@ export const Grid = Html.component({
     UseTable(h, {
       key: "table",
       props: {
-        ...options(h.props.params, model.data),
+        ...tableOptions(h.props.params, model.data),
         initialState: { pagination: { pageIndex: 0, pageSize: h.props.params.pageSize } }
       },
       view: (table) => gridView(h, table)
@@ -220,7 +220,7 @@ const ControlledGrid = Html.component({
   view: (h, model) =>
     UseTable(h, {
       key: "table",
-      props: { ...options(h.props.params, model.data), state: model.state },
+      props: { ...tableOptions(h.props.params, model.data), state: model.state },
       changes: Object.fromEntries(
         controlledKeys.map((key) => [
           key,
