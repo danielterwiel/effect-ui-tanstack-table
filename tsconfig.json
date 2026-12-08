@@ -1,0 +1,38 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "types": [
+      "node"
+    ],
+    "paths": {
+      "oracle-subjects/original": [
+        "./oracle/original.tsx"
+      ],
+      "oracle-subjects/port": [
+        "./oracle/port.ts"
+      ],
+      "demo-sides/original": [
+        "./demo/original.tsx"
+      ],
+      "demo-sides/port": [
+        "./demo/port.ts"
+      ],
+      "bench-sides/original": [
+        "./bench/original.tsx"
+      ],
+      "bench-sides/port": [
+        "./bench/port.ts"
+      ]
+    }
+  },
+  "include": [
+    "scripts",
+    "oracle",
+    "demo",
+    "bench",
+    "vitest.config.ts"
+  ]
+}

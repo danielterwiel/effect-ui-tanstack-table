@@ -1,0 +1,30 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": false,
+    "jsx": "react-jsx",
+    "jsxImportSource": "effect-ui-harness",
+    "types": [
+      "node",
+      "vitest/globals"
+    ],
+    "paths": {
+      "@testing-library/react": [
+        "./harness/src/index.ts"
+      ],
+      "effect-ui-harness": [
+        "./harness/src/index.ts"
+      ],
+      "effect-ui-harness/*": [
+        "./harness/src/*"
+      ]
+    }
+  },
+  "include": [
+    "test/native",
+    "harness",
+    "laws",
+    "vitest.setup.ts"
+  ]
+}

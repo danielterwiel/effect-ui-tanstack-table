@@ -1,0 +1,31 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": false,
+    "exactOptionalPropertyTypes": false,
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "types": [
+      "node",
+      "vitest/globals"
+    ],
+    "paths": {
+      "@testing-library/react": [
+        "./test-support/testing-library.ts"
+      ],
+      "@tanstack/react-store": [
+        "./test-support/react-store.ts"
+      ],
+      "react-dom/server": [
+        "./test-support/react-dom-server.ts"
+      ]
+    }
+  },
+  "include": [
+    "test/tests",
+    "test/src",
+    "test-support",
+    "vitest.setup.ts"
+  ]
+}

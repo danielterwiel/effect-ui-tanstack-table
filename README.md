@@ -1,0 +1,188 @@
+# effect-ui-tanstack-table
+
+The Effect UI counterpart of `@tanstack/react-table`: a binding that lets an Effect UI application keep its `@tanstack/table-core` tables, with their feature registry, column definitions and row models.
+
+| | |
+| --- | --- |
+| Derived from | `@tanstack/react-table` 9.3.1 (tag and commit in [UPSTREAM.md](UPSTREAM.md)), over `@tanstack/table-core` 9.3.1 and `@tanstack/store` 0.11.2, pinned exactly |
+| Kind | **minimal adapter** (145 lines by `bun run loc`, binding the framework-neutral core `@tanstack/table-core`). The React package's own code for the same surface is 116 lines counted the same way; its whole binding is 395 |
+| Tests | **upstream's own tests**, copied byte-identical into `upstream/` and ported into `test/tests/`; plus `test/native/`, which was written for this repository and tests the binding's own call shape, with type tests of its signatures (`test/native/types.test.ts`). Upstream has no type tests for the React package |
+| Runs on | `effect` 4.2.1 (peer dependency). No React at run time. |
+
+This is version 9 of TanStack Table, the one with the feature registry (`tableFeatures`), not version 8.
+
+## Install
+
+Nothing is published to npm. Install from the repository URL at a commit:
+
+```sh
+bun add github:danielterwiel/effect-ui-tanstack-table#<commit>
+```
+
+```ts
+import { Schema } from "effect"
+import { Html } from "effect/ui/html"
+import {
+  createColumnHelper,
+  createSortedRowModel,
+  FlexRender,
+  rowSortingFeature,
+  sortFns,
+  tableFeatures,
+  UseTable
+} from "effect-ui-tanstack-table"
+
+interface Person {
+  readonly name: string
+  readonly age: number
+}
+
+const features = tableFeatures({ rowSortingFeature, sortedRowModel: createSortedRowModel(), sortFns })
+const helper = createColumnHelper<typeof features, Person>()
+const columns = helper.columns([
+  helper.accessor("name", { header: "Name", cell: (context) => context.getValue() }),
+  helper.accessor("age", {
+    header: "Age",
+    cell: (context) => (h: Html.H<never>) => h.strong.children(String(context.getValue()))
+  })
+])
+const data: ReadonlyArray<Person> = [{ name: "Grace", age: 45 }, { name: "Ada", age: 36 }]
+
+export const People = Html.component({ name: "People", model: Schema.Null, message: Schema.Never }).make({
+  init: () => null,
+  update: ($) => $.model,
+  view: (h) =>
+    UseTable(h, {
+      key: "people",
+      props: { features, columns, data },
+      view: (table) =>
+        h.table.children(
+          h.thead.children(
+            table.getHeaderGroups().map((group) =>
+              h.tr.key(group.id).children(
+                group.headers.map((header) =>
+                  h.th.key(header.id).on("click", () => {
+                    header.column.toggleSorting()
+                    return undefined
+                  }).children(FlexRender(h, { header }))
+                )
+              )
+            )
+          ),
+          h.tbody.children(
+            table.getRowModel().rows.map((row) =>
+              h.tr.key(row.id).children(
+                row.getAllCells().map((cell) => h.td.key(cell.id).children(FlexRender(h, { cell })))
+              )
+            )
+          )
+        )
+    })
+})
+```
+
+### How it maps from React
+
+| React | Here |
+| --- | --- |
+| `const table = useTable(options, selector?)` in a function component | `UseTable(h, { key?, props: options, selector?, view: (table) => … })` in a `view`. What used the hook's result goes into the `view` closure |
+| `table.state`, `table.options`, every method of the core table | the same, on the `table` the closure gets |
+| `<table.Subscribe selector={…}>{(selected) => …}</table.Subscribe>` | `table.Subscribe(h, { key?, selector, view: (selected) => … })`; with `source` it reads that atom or store instead of the table's store |
+| `<Subscribe source={atom} selector={…}>` | `Subscribe(h, { key?, source, selector?, view })` |
+| `<FlexRender cell={cell} />`, `<table.FlexRender header={header} />` | `FlexRender(h, { cell })`, `table.FlexRender(h, { header })`: a function that returns what goes into `.children(…)` |
+| `flexRender(template, props)` | `flexRender(h, template, props)` |
+| `ReactTable<TFeatures, TData, TSelected>` | `EffectTable<TFeatures, TData, TSelected>` |
+| a template that returns JSX | a template that returns text, a number, a view, or a function of the helper: `(context) => (h: Html.H<Msg>) => h.strong.children(…)`. `flexRender` calls that function with the `h` it was given |
+| `onClick={() => table.nextPage()}` | `.on("click", () => { table.nextPage(); return undefined })`: the table's own store is the state, and the binding draws again when it changes |
+| `state: { sorting }` with `onSortingChange: setSorting` | `state: { sorting: model.sorting }`, and the handler sends the next value as a message (below) |
+
+State in the owner's Model. The core calls `onSortingChange` synchronously inside `toggleSorting()`, so the handler can read the next value and return it as a message:
+
+```ts
+view: (h, model) => {
+  let changed: SortingState | undefined
+  return UseTable(h, {
+    props: {
+      features,
+      columns,
+      data,
+      state: { sorting: model.sorting },
+      onSortingChange: (updater) => {
+        changed = functionalUpdate(updater, model.sorting)
+      }
+    },
+    view: (table) =>
+      h.button.on("click", () => {
+        changed = undefined
+        table.getColumn("name")?.toggleSorting()
+        return changed === undefined ? undefined : Message.SortingChanged({ sorting: changed })
+      }).children("Sort by name")
+  })
+}
+```
+
+## Exposed surface
+
+| Export | What it is | Upstream counterpart |
+| --- | --- | --- |
+| `UseTable` | Keeps one core table for the life of the component, gives it the options of every render, and draws again when the selected state changes. The table the `view` closure gets has `state` (the selection, the whole state without a selector), `options`, `Subscribe` and `FlexRender` | `useTable` |
+| `Subscribe` | Draws its `view` again only when the selected value of `source` (an atom or a store) changes | `Subscribe` |
+| `FlexRender` | Renders the header, cell or footer template of a column; picks `aggregatedCell` for an aggregated cell and nothing for a placeholder cell | `FlexRender` |
+| `flexRender` | Renders one template with its props | `flexRender` |
+| `EffectTable`, `UseTableCall`, `SubscribeCallWithStore`, `SubscribeCallWithSourceIdentity`, `SubscribeCallWithSourceWithSelector`, `SubscribeSource`, `FlexRenderProps`, `Renderable`, `Rendered` | types of the above | `ReactTable`, `SubscribePropsWithStore`, `SubscribePropsWithSourceIdentity`, `SubscribePropsWithSourceWithSelector`, `SubscribeSource`, `FlexRenderProps`, `Renderable` |
+| everything `@tanstack/table-core` exports | `tableFeatures`, the features (`rowSortingFeature`, `columnFilteringFeature`, …), the row model factories (`createSortedRowModel`, …), `sortFns`, `filterFns`, `createColumnHelper`, `functionalUpdate`, `stockFeatures`, and every type (`ColumnDef`, `Row`, `Cell`, `Header`, `Table`, `TableState`, `SortingState`, …). Re-exported, not rewritten | the same re-export in `@tanstack/react-table` |
+
+## What is missing
+
+- `createTableHook` and `createTableHookContexts` (pre-bound features and component registries through React context), and their five upstream tests. Not exposed.
+- `useLegacyTable` and the `/legacy` entry (the version 8 call shape), and their five upstream tests. Not exposed.
+- The sub-entries `/flex-render`, `/static-functions` and `/experimental-worker-plugin`. Import `@tanstack/table-core/static-functions` and the others from the core directly.
+- One upstream test fails; it is listed in the next section.
+
+## Upstream tests that fail
+
+1 test fails in this port. It runs on every `bun run test` and stays red: nothing is skipped and no test is changed to hide it. `known-failing.json` holds the list, and `bun run check` fails when the list and the run differ. Each entry is a debt, not a pass.
+
+| Test file | Test | Class | Reason |
+| --- | --- | --- | --- |
+| `test/tests/useTable.test.tsx` | useTable state subscriptions › does not mutate base state or notify subscribers from a suspended render | no-equivalent-in-effect-ui | The test starts a React transition whose render suspends and is thrown away, and expects the table to be untouched. Effect UI has no render that is abandoned: every render is committed, so the binding publishes the options of that render to the table's atoms and the page shows them. |
+
+## Known differences
+
+- **The table's atoms are updated during the render, not after it.** React stages the options while it renders and publishes controlled state (`state`, external `atoms`) to the table's atoms in a layout effect, after the commit, because a React render can be thrown away. Effect UI commits every render, so `UseTable` publishes in the same pass. A subscriber outside the view (`table.store.subscribe(…)`) is therefore called while the page is being drawn, before the DOM shows the new state; in React it is called after.
+- **No render is abandoned.** The upstream test of a suspended transition expects the table to be untouched by a render that React throws away. That cannot happen here, and the test is listed above.
+- **A template is called, not mounted.** React renders a function template as a component (`<Comp {...props} />`), so it may use hooks and has its own identity; it also accepts `React.memo` and `React.forwardRef` objects. Here `flexRender` calls the template with its props and uses what it returns. The upstream test of memo and forwardRef templates passes because the stand-in for `React.memo` and `React.forwardRef` in `test-support/` returns a plain function.
+- **A template that draws elements returns a function of the helper.** `(context) => (h) => h.strong.children(…)`, because an Effect UI view is built with the owner's `h`. A template may also return text, a number (drawn as text), `null`, or a view built elsewhere.
+- **A row, cell, header or column given to a child component as a prop does not make that child draw again when only the table's state changed.** The core keeps the same row object across a selection or sorting change, and Effect UI skips a child whose props are equal. Pass the state the child shows as plain props next to the row (`{ row, selected: row.getIsSelected() }`), or draw rows inside the table's `view` closure. `test/native/table.test.ts` shows both. React has the same trap with `React.memo`.
+- **Event handlers.** An Effect UI handler gets a plain payload, not the DOM event, so the core's `getToggleSortingHandler()` and its relatives, which read `event.shiftKey` or `event.target.checked`, get that payload. Call the method the handler would call (`column.toggleSorting(undefined, payload.shift)`, `row.toggleSelected(checked)`).
+- **Server rendering.** `HtmlServer.renderToHtml` of a view that calls `UseTable` works and writes Effect UI's own component boundary comments; the stand-in for `react-dom/server` in `test-support/` removes them before the upstream assertions compare markup.
+
+## Proof
+
+Every number below is written by a script in this repository; the command is in the report it names.
+
+| Gate | Report | Command |
+| --- | --- | --- |
+| 1. Upstream tests, same premise | [PARITY.md](PARITY.md) | `bun run check` |
+| 2. The React original as the oracle, in Chromium | [ORACLE.md](ORACLE.md) | `bun run oracle` |
+| 3. Laws, models, mutants | [LAWS.md](LAWS.md), [GAPS.md](GAPS.md) | `bun run laws`, `bun run gap` |
+| 4. Screenshots of both, same states | [evidence/SCREENS.md](evidence/SCREENS.md) | `bun run screens` |
+| 5. Performance | [BENCH.md](BENCH.md) | `bun run bench` |
+
+How Gate 1 keeps the upstream files unchanged: the four test files of exposed APIs under `test/tests/` are byte-identical to `upstream/tests/`. Their imports resolve to stand-ins in `test-support/`: `react` and its JSX runtime to a small function-component runtime (state, effects, memo) that runs each component body once per render, `@testing-library/react` to the harness, and `../src` to a `useTable` that mounts this package's `UseTable` and hands its table back to the component. So the assertions and the components are upstream's, and the code under test is `src/`.
+
+## Development
+
+```sh
+mise trust && mise install
+bun install
+bun run check
+```
+
+`bun run check` is typecheck, tests, parity and build. The test step runs every test and passes only when the failing tests are exactly the ones listed in `known-failing.json`; `bun run known-failing --write` rewrites the section "Upstream tests that fail" above from that file. `dist/` is committed, so a build must leave `git status` clean. [TEMPLATE.md](TEMPLATE.md) describes every script.
+
+## Licence
+
+MIT. [LICENSE](LICENSE) keeps the upstream text and copyright line and adds the port's.
+
+Generated with Claude Code.

@@ -1,0 +1,857 @@
+{
+  "upstreamDir": "upstream",
+  "portDir": "test",
+  "overridesFile": "parity.overrides.json",
+  "knownFailingFile": "known-failing.json",
+  "totals": {
+    "upstreamFiles": 6,
+    "upstreamTests": 36,
+    "ported": 26,
+    "adapted": 0,
+    "notApplicable": 0,
+    "notExposed": 10,
+    "missing": 0,
+    "knownFailing": 1,
+    "knownFailingEntries": 1,
+    "knownFailingOutsideOriginals": 0,
+    "skippedUpstream": 0,
+    "fewerExpectsWithReason": 0,
+    "extraPortTests": 11,
+    "pairedUpstreamLines": 1834,
+    "pairedUnchangedLines": 1834,
+    "problems": 0
+  },
+  "problems": [],
+  "files": [
+    {
+      "file": "upstream/tests/adapterReactivity.test.tsx",
+      "portFile": "test/tests/adapterReactivity.test.tsx",
+      "tests": [
+        {
+          "describes": [
+            "React adapter reactivity and lifecycle"
+          ],
+          "title": "exposes React adapter APIs through the returned table surface",
+          "occurrence": 0,
+          "upstreamLine": 94,
+          "portLine": 94,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 2,
+          "portExpects": 2,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "React adapter reactivity and lifecycle"
+          ],
+          "title": "updates the paginated row model without invalidating the core row model",
+          "occurrence": 0,
+          "upstreamLine": 153,
+          "portLine": 153,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 9,
+          "portExpects": 9,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "React adapter reactivity and lifecycle"
+          ],
+          "title": "bridges external atoms through both Subscribe source overloads",
+          "occurrence": 0,
+          "upstreamLine": 217,
+          "portLine": 217,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 7,
+          "portExpects": 7,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "React adapter reactivity and lifecycle"
+          ],
+          "title": "isolates Subscribe render cycles to each selected dependency",
+          "occurrence": 0,
+          "upstreamLine": 283,
+          "portLine": 283,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 26,
+          "portExpects": 26,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "React adapter reactivity and lifecycle"
+          ],
+          "title": "stops root and isolated React observers after unmount",
+          "occurrence": 0,
+          "upstreamLine": 402,
+          "portLine": 402,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 3,
+          "portExpects": 3,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "React adapter reactivity and lifecycle"
+          ],
+          "title": "refreshes data, columns, and table options together on the next render",
+          "occurrence": 0,
+          "upstreamLine": 475,
+          "portLine": 475,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 11,
+          "portExpects": 11,
+          "fewerExpectsReason": null
+        }
+      ],
+      "counts": {
+        "ported": 6,
+        "adapted": 0,
+        "not-applicable": 0,
+        "not-exposed": 0,
+        "missing": 0
+      },
+      "knownFailing": 0,
+      "extraPortTests": 0,
+      "upstreamLines": 575,
+      "unchangedLines": 575,
+      "outsideChanged": false
+    },
+    {
+      "file": "upstream/tests/createTableHook.test.tsx",
+      "portFile": null,
+      "tests": [
+        {
+          "describes": [
+            "createTableHook runtime"
+          ],
+          "title": "binds components, contexts, FlexRender, and state selectors",
+          "occurrence": 0,
+          "upstreamLine": 74,
+          "portLine": null,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "not-exposed",
+          "reason": null,
+          "concept": null,
+          "api": "createTableHook",
+          "bodyChanged": null,
+          "upstreamExpects": 8,
+          "portExpects": null,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "createTableHook runtime"
+          ],
+          "title": "keeps App wrappers mounted while their contexts receive new table objects",
+          "occurrence": 0,
+          "upstreamLine": 140,
+          "portLine": null,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "not-exposed",
+          "reason": null,
+          "concept": null,
+          "api": "createTableHook",
+          "bodyChanged": null,
+          "upstreamExpects": 7,
+          "portExpects": null,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "createTableHook runtime"
+          ],
+          "title": "refreshes the AppTable context once when the owner replaces data under a %s element",
+          "occurrence": 0,
+          "upstreamLine": 218,
+          "portLine": null,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "not-exposed",
+          "reason": null,
+          "concept": null,
+          "api": "createTableHook",
+          "bodyChanged": null,
+          "upstreamExpects": 4,
+          "portExpects": null,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "createTableHook runtime"
+          ],
+          "title": "keeps the AppTable context stable when the owner re-renders with the same options",
+          "occurrence": 0,
+          "upstreamLine": 288,
+          "portLine": null,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "not-exposed",
+          "reason": null,
+          "concept": null,
+          "api": "createTableHook",
+          "bodyChanged": null,
+          "upstreamExpects": 4,
+          "portExpects": null,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "createTableHook runtime"
+          ],
+          "title": "throws focused errors when context hooks are used outside wrappers",
+          "occurrence": 0,
+          "upstreamLine": 349,
+          "portLine": null,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "not-exposed",
+          "reason": null,
+          "concept": null,
+          "api": "createTableHook",
+          "bodyChanged": null,
+          "upstreamExpects": 3,
+          "portExpects": null,
+          "fewerExpectsReason": null
+        }
+      ],
+      "counts": {
+        "ported": 0,
+        "adapted": 0,
+        "not-applicable": 0,
+        "not-exposed": 5,
+        "missing": 0
+      },
+      "knownFailing": 0,
+      "extraPortTests": 0,
+      "upstreamLines": 377,
+      "unchangedLines": null,
+      "outsideChanged": null
+    },
+    {
+      "file": "upstream/tests/expandedAutoResetLoop.test.tsx",
+      "portFile": "test/tests/expandedAutoResetLoop.test.tsx",
+      "tests": [
+        {
+          "describes": [
+            "expanded auto reset with an unstable data reference (#6519)"
+          ],
+          "title": "items ?? [] does not loop when the reset reaches controlled state",
+          "occurrence": 0,
+          "upstreamLine": 88,
+          "portLine": 88,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 2,
+          "portExpects": 2,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "expanded auto reset with an unstable data reference (#6519)"
+          ],
+          "title": "a stable data reference behaves identically",
+          "occurrence": 0,
+          "upstreamLine": 103,
+          "portLine": 103,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 2,
+          "portExpects": 2,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "expanded auto reset with an unstable data reference (#6519)"
+          ],
+          "title": "autoResetExpanded: false behaves identically",
+          "occurrence": 0,
+          "upstreamLine": 119,
+          "portLine": 119,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 2,
+          "portExpects": 2,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "expanded auto reset with an unstable data reference (#6519)"
+          ],
+          "title": "a real reset still fires when expanded state has diverged",
+          "occurrence": 0,
+          "upstreamLine": 134,
+          "portLine": 134,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 4,
+          "portExpects": 4,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "expanded auto reset with an unstable data reference (#6519)"
+          ],
+          "title": "same-tick controlled updates compose against the host queue",
+          "occurrence": 0,
+          "upstreamLine": 180,
+          "portLine": 180,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 3,
+          "portExpects": 3,
+          "fewerExpectsReason": null
+        }
+      ],
+      "counts": {
+        "ported": 5,
+        "adapted": 0,
+        "not-applicable": 0,
+        "not-exposed": 0,
+        "missing": 0
+      },
+      "knownFailing": 0,
+      "extraPortTests": 0,
+      "upstreamLines": 212,
+      "unchangedLines": 212,
+      "outsideChanged": false
+    },
+    {
+      "file": "upstream/tests/ssr.test.tsx",
+      "portFile": "test/tests/ssr.test.tsx",
+      "tests": [
+        {
+          "describes": [
+            "React server rendering"
+          ],
+          "title": "renders useTable state and FlexRender output without a DOM",
+          "occurrence": 0,
+          "upstreamLine": 28,
+          "portLine": 28,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 5,
+          "portExpects": 5,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "React server rendering"
+          ],
+          "title": "selects aggregate content and suppresses placeholder cells",
+          "occurrence": 0,
+          "upstreamLine": 82,
+          "portLine": 82,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 1,
+          "portExpects": 1,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "React server rendering"
+          ],
+          "title": "flexRender handles function, memo, forwardRef, node, and empty renderables",
+          "occurrence": 0,
+          "upstreamLine": 118,
+          "portLine": 118,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 2,
+          "portExpects": 2,
+          "fewerExpectsReason": null
+        }
+      ],
+      "counts": {
+        "ported": 3,
+        "adapted": 0,
+        "not-applicable": 0,
+        "not-exposed": 0,
+        "missing": 0
+      },
+      "knownFailing": 0,
+      "extraPortTests": 0,
+      "upstreamLines": 163,
+      "unchangedLines": 163,
+      "outsideChanged": false
+    },
+    {
+      "file": "upstream/tests/useLegacyTable.test.tsx",
+      "portFile": null,
+      "tests": [
+        {
+          "describes": [
+            "useLegacyTable"
+          ],
+          "title": "accepts built-in fn names on helper-built column defs",
+          "occurrence": 0,
+          "upstreamLine": 88,
+          "portLine": null,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "not-exposed",
+          "reason": null,
+          "concept": null,
+          "api": "useLegacyTable",
+          "bodyChanged": null,
+          "upstreamExpects": 1,
+          "portExpects": null,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "useLegacyTable"
+          ],
+          "title": "applies the named filter fn to the filtered row model",
+          "occurrence": 0,
+          "upstreamLine": 100,
+          "portLine": null,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "not-exposed",
+          "reason": null,
+          "concept": null,
+          "api": "useLegacyTable",
+          "bodyChanged": null,
+          "upstreamExpects": 1,
+          "portExpects": null,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "useLegacyTable"
+          ],
+          "title": "applies the named sort fn to the sorted row model",
+          "occurrence": 0,
+          "upstreamLine": 116,
+          "portLine": null,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "not-exposed",
+          "reason": null,
+          "concept": null,
+          "api": "useLegacyTable",
+          "bodyChanged": null,
+          "upstreamExpects": 1,
+          "portExpects": null,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "useLegacyTable"
+          ],
+          "title": "applies declaration-merged sort and aggregation fn names",
+          "occurrence": 0,
+          "upstreamLine": 132,
+          "portLine": null,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "not-exposed",
+          "reason": null,
+          "concept": null,
+          "api": "useLegacyTable",
+          "bodyChanged": null,
+          "upstreamExpects": 2,
+          "portExpects": null,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "useLegacyTable"
+          ],
+          "title": "applies the declaration-merged filter fn name",
+          "occurrence": 0,
+          "upstreamLine": 151,
+          "portLine": null,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "not-exposed",
+          "reason": null,
+          "concept": null,
+          "api": "useLegacyTable",
+          "bodyChanged": null,
+          "upstreamExpects": 1,
+          "portExpects": null,
+          "fewerExpectsReason": null
+        }
+      ],
+      "counts": {
+        "ported": 0,
+        "adapted": 0,
+        "not-applicable": 0,
+        "not-exposed": 5,
+        "missing": 0
+      },
+      "knownFailing": 0,
+      "extraPortTests": 0,
+      "upstreamLines": 167,
+      "unchangedLines": null,
+      "outsideChanged": null
+    },
+    {
+      "file": "upstream/tests/useTable.test.tsx",
+      "portFile": "test/tests/useTable.test.tsx",
+      "tests": [
+        {
+          "describes": [
+            "useTable state subscriptions"
+          ],
+          "title": "renders each controlled update once without a redundant commit render",
+          "occurrence": 0,
+          "upstreamLine": 72,
+          "portLine": 72,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 3,
+          "portExpects": 3,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "useTable state subscriptions"
+          ],
+          "title": "resolves changes in slice ownership",
+          "occurrence": 0,
+          "upstreamLine": 118,
+          "portLine": 118,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 10,
+          "portExpects": 10,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "useTable state subscriptions"
+          ],
+          "title": "invalidates an isolated subscriber when a controlled slice is released",
+          "occurrence": 0,
+          "upstreamLine": 195,
+          "portLine": 195,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 3,
+          "portExpects": 3,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "useTable state subscriptions"
+          ],
+          "title": "subscribes to an external atom without an outer React subscription",
+          "occurrence": 0,
+          "upstreamLine": 241,
+          "portLine": 241,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 5,
+          "portExpects": 5,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "useTable state subscriptions"
+          ],
+          "title": "gives an external atom precedence over controlled state for the same slice",
+          "occurrence": 0,
+          "upstreamLine": 298,
+          "portLine": 298,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 13,
+          "portExpects": 13,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "useTable state subscriptions"
+          ],
+          "title": "does not mutate base state or notify subscribers from a suspended render",
+          "occurrence": 0,
+          "upstreamLine": 392,
+          "portLine": 392,
+          "skippedUpstream": false,
+          "knownFailing": [
+            {
+              "index": 0,
+              "file": "test/tests/useTable.test.tsx",
+              "titles": [
+                "useTable state subscriptions",
+                "does not mutate base state or notify subscribers from a suspended render"
+              ],
+              "occurrence": 1,
+              "class": "no-equivalent-in-effect-ui",
+              "reason": "The test starts a React transition whose render suspends and is thrown away, and expects the table to be untouched. Effect UI has no render that is abandoned: every render is committed, so the binding publishes the options of that render to the table's atoms and the page shows them."
+            }
+          ],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 5,
+          "portExpects": 5,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "useTable state subscriptions"
+          ],
+          "title": "keeps imperative table.setOptions eager outside render",
+          "occurrence": 0,
+          "upstreamLine": 472,
+          "portLine": 472,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 5,
+          "portExpects": 5,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "useTable state subscriptions"
+          ],
+          "title": "publishes controlled pagination after commit without a render-phase update",
+          "occurrence": 0,
+          "upstreamLine": 528,
+          "portLine": 528,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 13,
+          "portExpects": 13,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "useTable state subscriptions"
+          ],
+          "title": "updates an isolated subscriber after rapid controlled updates",
+          "occurrence": 0,
+          "upstreamLine": 653,
+          "portLine": 653,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 5,
+          "portExpects": 5,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "useTable state subscriptions"
+          ],
+          "title": "does not re-render when an uncontrolled update misses the selected slice",
+          "occurrence": 0,
+          "upstreamLine": 713,
+          "portLine": 713,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 8,
+          "portExpects": 8,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "useTable state subscriptions"
+          ],
+          "title": "settles when a controlled slice is recreated during an unrelated render",
+          "occurrence": 0,
+          "upstreamLine": 770,
+          "portLine": 770,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 8,
+          "portExpects": 8,
+          "fewerExpectsReason": null
+        },
+        {
+          "describes": [
+            "useTable state subscriptions"
+          ],
+          "title": "returns the selected slice and still reacts to uncontrolled updates",
+          "occurrence": 0,
+          "upstreamLine": 837,
+          "portLine": 837,
+          "skippedUpstream": false,
+          "knownFailing": [],
+          "status": "ported",
+          "reason": null,
+          "concept": null,
+          "api": null,
+          "bodyChanged": false,
+          "upstreamExpects": 5,
+          "portExpects": 5,
+          "fewerExpectsReason": null
+        }
+      ],
+      "counts": {
+        "ported": 12,
+        "adapted": 0,
+        "not-applicable": 0,
+        "not-exposed": 0,
+        "missing": 0
+      },
+      "knownFailing": 1,
+      "extraPortTests": 0,
+      "upstreamLines": 884,
+      "unchangedLines": 884,
+      "outsideChanged": false
+    }
+  ],
+  "supportFiles": [
+    {
+      "file": "upstream/tests/test-setup.ts",
+      "upstreamLines": 3,
+      "unchangedLines": 3
+    }
+  ],
+  "portOnlyFiles": [
+    {
+      "file": "test/native/production.smoke.test.ts",
+      "tests": 1
+    },
+    {
+      "file": "test/native/readme.test.ts",
+      "tests": 1
+    },
+    {
+      "file": "test/native/table.test.ts",
+      "tests": 8
+    },
+    {
+      "file": "test/native/types.test.ts",
+      "tests": 1
+    }
+  ],
+  "knownFailingOutsideOriginals": []
+}

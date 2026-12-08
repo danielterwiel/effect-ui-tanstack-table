@@ -1,0 +1,14 @@
+{
+  "overrides": [
+    {
+      "kind": "not-exposed",
+      "file": "upstream/tests/createTableHook.test.tsx",
+      "api": "createTableHook"
+    },
+    {
+      "kind": "not-exposed",
+      "file": "upstream/tests/useLegacyTable.test.tsx",
+      "api": "useLegacyTable"
+    }
+  ]
+}

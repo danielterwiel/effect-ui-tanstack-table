@@ -1,0 +1,13 @@
+{
+  "tests": [
+    {
+      "file": "test/tests/useTable.test.tsx",
+      "titles": [
+        "useTable state subscriptions",
+        "does not mutate base state or notify subscribers from a suspended render"
+      ],
+      "class": "no-equivalent-in-effect-ui",
+      "reason": "The test starts a React transition whose render suspends and is thrown away, and expects the table to be untouched. Effect UI has no render that is abandoned: every render is committed, so the binding publishes the options of that render to the table's atoms and the page shows them."
+    }
+  ]
+}
