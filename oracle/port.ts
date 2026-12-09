@@ -1,7 +1,7 @@
 import { Effect, Exit, Schema, Scope } from "effect"
 import { UiSchema } from "effect/ui"
 import { BrowserHost, Html } from "effect/ui/html"
-import { FlexRender, functionalUpdate, UseTable } from "../src/index.ts"
+import { FlexRender, functionalUpdate, Subscribe, UseTable } from "../src/index.ts"
 import type { EffectTable, Updater } from "../src/index.ts"
 import type { Subjects } from "./kit/types.ts"
 import {
@@ -230,7 +230,20 @@ const ControlledGrid = Html.component({
           }
         ])
       ),
-      view: (table) => gridView(h, table)
+      view: (table) =>
+        h.div.attr("data-controlled", "").children(
+          gridView(h, table),
+          h.output.attr("data-testid", "atoms").children(
+            controlledKeys.map((key) =>
+              Subscribe(h, {
+                key,
+                source: table.baseAtoms[key],
+                selector: (value: unknown) => JSON.stringify(value),
+                view: (text) => h.span.attr("data-atom", key).children(text)
+              })
+            )
+          )
+        )
     })
 })
 

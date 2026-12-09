@@ -1,4 +1,4 @@
-import { functionalUpdate, FlexRender, useTable } from "@tanstack/react-table"
+import { functionalUpdate, FlexRender, Subscribe, useTable } from "@tanstack/react-table"
 import type { ReactTable, Updater } from "@tanstack/react-table"
 import { useState } from "react"
 import { flushSync } from "react-dom"
@@ -256,7 +256,18 @@ const ControlledGrid = ({ params, report }: { readonly params: Params; readonly 
     ])
   )
   const table = useTable({ ...options(params, data), ...handlers, state })
-  return <GridView table={table} />
+  return (
+    <div data-controlled="">
+      <GridView table={table} />
+      <output data-testid="atoms">
+        {controlledKeys.map((key) => (
+          <Subscribe key={key} source={table.baseAtoms[key]} selector={(value: unknown) => JSON.stringify(value)}>
+            {(text) => <span data-atom={key}>{text}</span>}
+          </Subscribe>
+        ))}
+      </output>
+    </div>
+  )
 }
 
 export const mountGrid = (root: HTMLElement, params: Params): { readonly unmount: () => void } => {
