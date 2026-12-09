@@ -29,14 +29,9 @@ const Probe: any = Html.component({
   init: () => null,
   update: ($) => $.model,
   view: (h: any): any =>
-    port.UseTable(h, {
-      key: "table",
-      props: h.props.input.options,
-      selector: h.props.input.selector,
-      view: (table: any) => {
-        h.props.input.report(table)
-        return h.text("")
-      }
+    port.UseTable(h, { key: "table", props: h.props.input.options, selector: h.props.input.selector }, (table: any) => {
+      h.props.input.report(table)
+      return h.text("")
     })
 })
 
@@ -51,12 +46,11 @@ const makeProbe = (fiber: Fiber) => {
     if (!own) invalidate(fiber)
   }
   const Subscribe = adapt<any>((h, props, context) =>
-    latest.Subscribe(h, {
-      key: context.key,
-      source: props.source,
-      selector: props.selector,
-      view: (selected: unknown) => content(h, "selected", props.children(selected))
-    })
+    latest.Subscribe(
+      h,
+      { key: context.key, source: props.source, selector: props.selector },
+      (selected: unknown) => content(h, "selected", props.children(selected))
+    )
   )
   const FlexRender = (props: any): any => latest.FlexRender(undefined, props)
   return {
@@ -92,10 +86,9 @@ export const flexRender = ((template: unknown, props: object) =>
 export const FlexRender = ((props: never) => port.FlexRender(undefined as never, props)) as unknown as typeof Original.FlexRender
 
 export const Subscribe = adapt<any>((h, props, context) =>
-  (port.Subscribe as any)(h, {
-    key: context.key,
-    source: props.source,
-    selector: props.selector,
-    view: (selected: unknown) => content(h, "selected", props.children(selected))
-  })
+  (port.Subscribe as any)(
+    h,
+    { key: context.key, source: props.source, selector: props.selector },
+    (selected: unknown) => content(h, "selected", props.children(selected))
+  )
 ) as unknown as typeof Original.Subscribe

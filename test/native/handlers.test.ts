@@ -38,35 +38,31 @@ const Handled = Html.component({
   init: () => null,
   update: ($) => $.model,
   view: (h) =>
-    UseTable(h, {
-      key: "table",
-      props: { features, columns, data: people, columnResizeMode: "onChange" },
-      view: (table) =>
-        h.div.children(
-          table.getHeaderGroups()[0]?.headers.map((header) =>
-            h.div.key(header.id).children(
-              h.button.attr("aria-label", `Sort by ${header.column.id}`).on("click", ({ shift }) => {
-                header.column.getToggleSortingHandler()?.({ shiftKey: shift })
-                return undefined
-              }),
-              h.span.attr("data-testid", `resize-${header.column.id}`).on("mousedown", ({ x }) => {
-                header.getResizeHandler()({ type: "mousedown", clientX: x })
-                return undefined
-              }),
-              h.output.attr("aria-label", `Size of ${header.column.id}`).children(String(header.getSize()))
-            )
-          ),
-          h.input.attr("type", "checkbox").attr("aria-label", "Select all").checked(table.getIsAllRowsSelected()).on(
-            "change",
-            ({ checked }) => {
-              table.getToggleAllRowsSelectedHandler()({ target: { checked } })
+    UseTable(h, { key: "table", props: { features, columns, data: people, columnResizeMode: "onChange" } }, (table) =>
+      h.div.children(
+        table.getHeaderGroups()[0]?.headers.map((header) =>
+          h.div.key(header.id).children(
+            h.button.attr("aria-label", `Sort by ${header.column.id}`).on("click", ({ shift }) => {
+              header.column.getToggleSortingHandler()?.({ shiftKey: shift })
               return undefined
-            }
-          ),
-          h.output.attr("aria-label", "Sorting").children(table.state.sorting.map((sort) => sort.id).join(",")),
-          h.output.attr("aria-label", "Selected").children(Object.keys(table.state.rowSelection).join(","))
-        )
-    })
+            }),
+            h.span.attr("data-testid", `resize-${header.column.id}`).on("mousedown", ({ x }) => {
+              header.getResizeHandler()({ type: "mousedown", clientX: x })
+              return undefined
+            }),
+            h.output.attr("aria-label", `Size of ${header.column.id}`).children(String(header.getSize()))
+          )
+        ),
+        h.input.attr("type", "checkbox").attr("aria-label", "Select all").checked(table.getIsAllRowsSelected()).on(
+          "change",
+          ({ checked }) => {
+            table.getToggleAllRowsSelectedHandler()({ target: { checked } })
+            return undefined
+          }
+        ),
+        h.output.attr("aria-label", "Sorting").children(table.state.sorting.map((sort) => sort.id).join(",")),
+        h.output.attr("aria-label", "Selected").children(Object.keys(table.state.rowSelection).join(","))
+      ))
 })
 
 const status = (name: string): string | null => screen.getByRole("status", { name }).textContent

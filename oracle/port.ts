@@ -194,9 +194,8 @@ export const Grid = Html.component({
       props: {
         ...tableOptions(h.props.params, model.data),
         initialState: { pagination: { pageIndex: 0, pageSize: h.props.params.pageSize } }
-      },
-      view: (table) => gridView(h, table)
-    })
+      }
+    }, (table) => gridView(h, table))
 })
 
 type Report = (name: string) => (...args: ReadonlyArray<unknown>) => void
@@ -229,22 +228,20 @@ const ControlledGrid = Html.component({
             return Message.Changed({ key, updater })
           }
         ])
-      ),
-      view: (table) =>
-        h.div.attr("data-controlled", "").children(
-          gridView(h, table),
-          h.output.attr("data-testid", "atoms").children(
-            controlledKeys.map((key) =>
-              Subscribe(h, {
-                key,
-                source: table.baseAtoms[key],
-                selector: (value: unknown) => JSON.stringify(value),
-                view: (text) => h.span.attr("data-atom", key).children(text)
-              })
-            )
+      )
+    }, (table) =>
+      h.div.attr("data-controlled", "").children(
+        gridView(h, table),
+        h.output.attr("data-testid", "atoms").children(
+          controlledKeys.map((key) =>
+            Subscribe(h, {
+              key,
+              source: table.baseAtoms[key],
+              selector: (value: unknown) => JSON.stringify(value)
+            }, (text) => h.span.attr("data-atom", key).children(text))
           )
         )
-    })
+      ))
 })
 
 const mounting = async <A>(mount: (scope: Scope.Scope) => Effect.Effect<A>): Promise<{ readonly unmount: () => Promise<void> }> => {

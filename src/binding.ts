@@ -1,6 +1,7 @@
 import { Cause, Equal, Schema } from "effect"
 import type { AsyncResult } from "effect/reactivity"
 import { Subscription, UiSchema } from "effect/ui"
+import type { View } from "effect/ui"
 import { shallow } from "@tanstack/store"
 
 export interface Source<Value> {
@@ -14,6 +15,8 @@ export interface Selection {
   selected: unknown
   rendered: boolean
 }
+
+export type Shown<Parts, Msg, RV = never> = (parts: Parts) => View.Content<NoInfer<Msg>, RV>
 
 export const Message = UiSchema.TaggedEnum({ Notified: {} })
 

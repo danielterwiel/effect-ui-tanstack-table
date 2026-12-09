@@ -8,17 +8,16 @@ import type { CellData, RowData, Table, TableFeatures, TableOptions, TableState,
 import { renderPhaseReactivity } from "@tanstack/table-core/reactivity"
 import { table_publishExternalState, table_setOptions } from "@tanstack/table-core/static-functions"
 import { anyOf, byReference, identityOf, rethrow, select, watching } from "./binding.ts"
-import type { Selection } from "./binding.ts"
+import type { Selection, Shown } from "./binding.ts"
 import { FlexRender } from "./FlexRender.ts"
 import type { FlexRenderProps, Rendered } from "./FlexRender.ts"
 import { Subscribe } from "./Subscribe.ts"
 import type { SubscribeCallWithSourceIdentity, SubscribeCallWithSourceWithSelector } from "./Subscribe.ts"
 
-export interface SubscribeCallWithStore<TFeatures extends TableFeatures, TSelected, Msg, RV = never, RF = never> {
+export interface SubscribeCallWithStore<TFeatures extends TableFeatures, TSelected, Msg, RF = never> {
   readonly key?: string | undefined
   readonly source?: undefined
   readonly selector: (state: TableState<TFeatures>) => TSelected
-  readonly view: (state: TSelected) => View.Content<NoInfer<Msg>, RV>
   readonly fallback?: ((failure: AsyncResult.Failure<never, unknown>) => View.Content<NoInfer<Msg>, RF>) | undefined
 }
 
@@ -28,17 +27,20 @@ export type EffectTable<
   TSelected = TableState<TFeatures>
 > = Table<TFeatures, TData> & {
   readonly Subscribe: {
-    <TSourceValue, Msg = never, RV = never, RF = never>(
-      h: View.HelperBase<Msg, unknown>,
-      call: SubscribeCallWithSourceIdentity<TSourceValue, Msg, RV, RF>
-    ): View.Child<Msg, RV | RF>
     <TSourceValue, TSubSelected, Msg = never, RV = never, RF = never>(
       h: View.HelperBase<Msg, unknown>,
-      call: SubscribeCallWithSourceWithSelector<TSourceValue, TSubSelected, Msg, RV, RF>
+      call: SubscribeCallWithSourceWithSelector<TSourceValue, TSubSelected, Msg, RF>,
+      view: Shown<TSubSelected, Msg, RV>
     ): View.Child<Msg, RV | RF>
     <TSubSelected, Msg = never, RV = never, RF = never>(
       h: View.HelperBase<Msg, unknown>,
-      call: SubscribeCallWithStore<TFeatures, TSubSelected, Msg, RV, RF>
+      call: SubscribeCallWithStore<TFeatures, TSubSelected, Msg, RF>,
+      view: Shown<TSubSelected, Msg, RV>
+    ): View.Child<Msg, RV | RF>
+    <TSourceValue, Msg = never, RV = never, RF = never>(
+      h: View.HelperBase<Msg, unknown>,
+      call: SubscribeCallWithSourceIdentity<TSourceValue, Msg, RF>,
+      view: Shown<TSourceValue, Msg, RV>
     ): View.Child<Msg, RV | RF>
   }
   readonly FlexRender: <Msg, TValue extends CellData = CellData>(
@@ -54,19 +56,11 @@ export type StateChanges<TFeatures extends TableFeatures, Msg> = {
     | undefined
 }
 
-export interface UseTableCall<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
-  TSelected,
-  Msg,
-  RV = never,
-  RF = never
-> {
+export interface UseTableCall<TFeatures extends TableFeatures, TData extends RowData, TSelected, Msg, RF = never> {
   readonly key?: string | undefined
   readonly props: TableOptions<TFeatures, TData>
   readonly selector?: ((state: TableState<TFeatures>) => TSelected) | undefined
   readonly changes?: StateChanges<TFeatures, NoInfer<Msg>> | undefined
-  readonly view: (table: EffectTable<TFeatures, TData, TSelected>) => View.Content<NoInfer<Msg>, RV>
   readonly fallback?: ((failure: AsyncResult.Failure<never, unknown>) => View.Content<NoInfer<Msg>, RF>) | undefined
 }
 
@@ -119,8 +113,11 @@ const makeHandle = ({ options, selector }: Input): Handle => {
   })
   Object.assign(table, {
     FlexRender,
-    Subscribe: (h: View.HelperBase<any, unknown>, call: SubscribeCallWithStore<any, any, any>) =>
-      Subscribe(h, { ...call, source: call.source ?? table.store })
+    Subscribe: (
+      h: View.HelperBase<any, unknown>,
+      call: SubscribeCallWithStore<any, any, any>,
+      view: Shown<any, any, any>
+    ) => Subscribe(h, { ...call, source: call.source ?? table.store }, view)
   })
   return byReference<Handle>({
     table,
@@ -179,11 +176,12 @@ export const UseTable = <
   RF = never
 >(
   h: View.HelperBase<Msg, unknown>,
-  call: UseTableCall<TFeatures, TData, TSelected, Msg, RV, RF>
+  call: UseTableCall<TFeatures, TData, TSelected, Msg, RF>,
+  view: Shown<EffectTable<TFeatures, TData, TSelected>, Msg, RV>
 ): View.Child<Msg, RV | RF> =>
   (Binding as Untyped)(h, {
     key: call.key,
-    view: call.view,
+    view,
     fallback: call.fallback ?? rethrow,
     onEmit: (event: typeof Event.Type) =>
       (call.changes as Record<string, ((updater: unknown) => Msg | undefined) | undefined> | undefined)?.[event.key]?.(

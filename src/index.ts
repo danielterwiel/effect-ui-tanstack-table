@@ -7,5 +7,6 @@ export type {
   SubscribeCallWithSourceWithSelector,
   SubscribeSource
 } from "./Subscribe.ts"
+export type { Shown } from "./binding.ts"
 export { UseTable } from "./UseTable.ts"
 export type { EffectTable, StateChanges, SubscribeCallWithStore, UseTableCall } from "./UseTable.ts"

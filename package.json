@@ -21,7 +21,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "typecheck": "node node_modules/typescript/bin/tsc -p tsconfig.json && node node_modules/typescript/bin/tsc -p tsconfig.build.json --noEmit && node node_modules/typescript/bin/tsc -p tsconfig.test.json && node node_modules/typescript/bin/tsc -p tsconfig.upstream.json",
+    "typecheck": "node node_modules/typescript/bin/tsc -p tsconfig.json && node node_modules/typescript/bin/tsc -p tsconfig.build.json --noEmit && node node_modules/typescript/bin/tsc -p tsconfig.test.json && node node_modules/typescript/bin/tsc -p tsconfig.upstream.json && node node_modules/typescript/bin/tsc -p tsconfig.dist.json",
     "test": "node scripts/test.ts",
     "known-failing": "node scripts/known-failing.ts",
     "test:port": "vitest run --project port",

@@ -4,26 +4,21 @@ import { Component } from "effect/ui"
 import type { View } from "effect/ui"
 import type { Atom, ReadonlyAtom, ReadonlyStore, Store } from "@tanstack/store"
 import { anyOf, byReference, Message, rethrow, select, watching } from "./binding.ts"
-import type { Selection } from "./binding.ts"
+import type { Selection, Shown } from "./binding.ts"
 
 export type SubscribeSource<TValue> = Atom<TValue> | ReadonlyAtom<TValue> | Store<TValue> | ReadonlyStore<TValue>
 
-interface Call<TSelected, Msg, RV, RF> {
+interface Call<Msg, RF> {
   readonly key?: string | undefined
-  readonly view: (state: TSelected) => View.Content<NoInfer<Msg>, RV>
   readonly fallback?: ((failure: AsyncResult.Failure<never, unknown>) => View.Content<NoInfer<Msg>, RF>) | undefined
 }
 
-export interface SubscribeCallWithSourceIdentity<TSourceValue, Msg, RV = never, RF = never>
-  extends Call<TSourceValue, Msg, RV, RF>
-{
+export interface SubscribeCallWithSourceIdentity<TSourceValue, Msg, RF = never> extends Call<Msg, RF> {
   readonly source: SubscribeSource<TSourceValue>
   readonly selector?: undefined
 }
 
-export interface SubscribeCallWithSourceWithSelector<TSourceValue, TSelected, Msg, RV = never, RF = never>
-  extends Call<TSelected, Msg, RV, RF>
-{
+export interface SubscribeCallWithSourceWithSelector<TSourceValue, TSelected, Msg, RF = never> extends Call<Msg, RF> {
   readonly source: SubscribeSource<TSourceValue>
   readonly selector: (state: TSourceValue) => TSelected
 }
@@ -54,21 +49,24 @@ const Selecting = Component.define({
 
 type Untyped = (h: unknown, options: unknown) => View.Child<any, any>
 
-export function Subscribe<TSourceValue, Msg = never, RV = never, RF = never>(
-  h: View.HelperBase<Msg, unknown>,
-  call: SubscribeCallWithSourceIdentity<TSourceValue, Msg, RV, RF>
-): View.Child<Msg, RV | RF>
 export function Subscribe<TSourceValue, TSelected, Msg = never, RV = never, RF = never>(
   h: View.HelperBase<Msg, unknown>,
-  call: SubscribeCallWithSourceWithSelector<TSourceValue, TSelected, Msg, RV, RF>
+  call: SubscribeCallWithSourceWithSelector<TSourceValue, TSelected, Msg, RF>,
+  view: Shown<TSelected, Msg, RV>
+): View.Child<Msg, RV | RF>
+export function Subscribe<TSourceValue, Msg = never, RV = never, RF = never>(
+  h: View.HelperBase<Msg, unknown>,
+  call: SubscribeCallWithSourceIdentity<TSourceValue, Msg, RF>,
+  view: Shown<TSourceValue, Msg, RV>
 ): View.Child<Msg, RV | RF>
 export function Subscribe(
   h: View.HelperBase<any, unknown>,
-  call: Call<any, any, any, any> & { readonly source: SubscribeSource<any>; readonly selector?: Input["selector"] }
+  call: Call<any, any> & { readonly source: SubscribeSource<any>; readonly selector?: Input["selector"] },
+  view: Shown<any, any, any>
 ): View.Child<any, any> {
   return (Selecting as Untyped)(h, {
     key: call.key,
-    view: call.view,
+    view,
     fallback: call.fallback ?? rethrow,
     props: { input: byReference<Input>({ source: call.source, selector: call.selector }) }
   })

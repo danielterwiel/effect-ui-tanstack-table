@@ -12,16 +12,12 @@ type Roster = EffectTable<typeof features, Person>
 const held: { tables: Record<string, Roster>; views: Record<string, number> } = { tables: {}, views: {} }
 
 const roster = (h: Html.H<never>, name: string) =>
-  UseTable(h, {
-    key: name,
-    props: { features, columns, data: people, getRowId: (row: Person) => row.id },
-    view: (table) => {
-      held.tables[name] = table
-      held.views[name] = (held.views[name] ?? 0) + 1
-      return h.ol.attr("data-table", name).children(
-        table.getRowModel().rows.map((row) => h.li.key(row.id).children(row.original.name))
-      )
-    }
+  UseTable(h, { key: name, props: { features, columns, data: people, getRowId: (row: Person) => row.id } }, (table) => {
+    held.tables[name] = table
+    held.views[name] = (held.views[name] ?? 0) + 1
+    return h.ol.attr("data-table", name).children(
+      table.getRowModel().rows.map((row) => h.li.key(row.id).children(row.original.name))
+    )
   })
 
 const Pair = Html.component({

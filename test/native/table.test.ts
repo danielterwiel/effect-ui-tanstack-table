@@ -55,18 +55,14 @@ describe("UseTable with the table's own state", () => {
     init: () => null,
     update: ($) => $.model,
     view: (h) =>
-      UseTable(h, {
-        key: "table",
-        props: { features, columns, data: h.props.people },
-        view: (table) =>
-          h.div.children(
-            grid(h, table, (id) => () => {
-              table.getColumn(id)?.toggleSorting()
-              return undefined
-            }),
-            h.output.attr("aria-label", "Sorting").children(JSON.stringify(table.state.sorting))
-          )
-      })
+      UseTable(h, { key: "table", props: { features, columns, data: h.props.people } }, (table) =>
+        h.div.children(
+          grid(h, table, (id) => () => {
+            table.getColumn(id)?.toggleSorting()
+            return undefined
+          }),
+          h.output.attr("aria-label", "Sorting").children(JSON.stringify(table.state.sorting))
+        ))
   })
 
   it("renders header, cell and footer templates of every kind", () => {
@@ -123,18 +119,17 @@ describe("UseTable with state in the owner's Model", () => {
         changes: {
           sorting: (updater) => Message.SortingChanged({ updater }),
           pagination: (updater) => Message.PaginationChanged({ updater })
-        },
-        view: (table) => {
-          seen.table = table
-          return h.div.children(
-            grid(h, table, (id) => () => {
-              table.getColumn(id)?.toggleSorting()
-              return undefined
-            }),
-            h.output.attr("aria-label", "Sorting").children(JSON.stringify(model.sorting)),
-            h.output.attr("aria-label", "Pagination").children(JSON.stringify(model.pagination))
-          )
         }
+      }, (table) => {
+        seen.table = table
+        return h.div.children(
+          grid(h, table, (id) => () => {
+            table.getColumn(id)?.toggleSorting()
+            return undefined
+          }),
+          h.output.attr("aria-label", "Sorting").children(JSON.stringify(model.sorting)),
+          h.output.attr("aria-label", "Pagination").children(JSON.stringify(model.pagination))
+        )
       })
   })
 
@@ -182,38 +177,27 @@ describe("selector, table.Subscribe and Subscribe", () => {
       UseTable(h, {
         key: "table",
         props: { features, columns, data: people, atoms: { pagination } },
-        selector: (state) => state.sorting.length,
-        view: (table) => {
-          seen.table = table
-          seen.owner++
-          return h.div.children(
-            h.output.attr("aria-label", "Sorted columns").children(String(table.state)),
-            table.Subscribe(h, {
-              key: "page",
-              selector: (state) => state.pagination.pageIndex,
-              view: (pageIndex) => {
-                seen.page++
-                return h.output.attr("aria-label", "Page").children(String(pageIndex))
-              }
-            }),
-            Subscribe(h, {
-              key: "atom",
-              source: pagination,
-              selector: (state) => state.pageSize,
-              view: (pageSize) => {
-                seen.atom++
-                return h.output.attr("aria-label", "Page size").children(String(pageSize))
-              }
-            }),
-            table.Subscribe(h, {
-              key: "first",
-              source: table.atoms.pagination,
-              view: (state) => h.output.attr("aria-label", "First name").children(
-                `${state.pageIndex}:${table.getRowModel().rows[0]?.original.name}`
-              )
-            })
-          )
-        }
+        selector: (state) => state.sorting.length
+      }, (table) => {
+        seen.table = table
+        seen.owner++
+        return h.div.children(
+          h.output.attr("aria-label", "Sorted columns").children(String(table.state)),
+          table.Subscribe(h, { key: "page", selector: (state) => state.pagination.pageIndex }, (pageIndex) => {
+            seen.page++
+            return h.output.attr("aria-label", "Page").children(String(pageIndex))
+          }),
+          Subscribe(h, { key: "atom", source: pagination, selector: (state) => state.pageSize }, (pageSize) => {
+            seen.atom++
+            return h.output.attr("aria-label", "Page size").children(String(pageSize))
+          }),
+          table.Subscribe(h, {
+            key: "first",
+            source: table.atoms.pagination
+          }, (state) => h.output.attr("aria-label", "First name").children(
+            `${state.pageIndex}:${table.getRowModel().rows[0]?.original.name}`
+          ))
+        )
       })
   })
 
@@ -285,17 +269,13 @@ describe("a row as a prop of a child component", () => {
     init: () => null,
     update: ($) => $.model,
     view: (h) =>
-      UseTable(h, {
-        key: "table",
-        props: { features, columns, data: people },
-        view: (table) => {
-          seen.table = table
-          return h.ul.children(
-            table.getRowModel().rows.map((row) =>
-              Row(h, { key: row.id, props: h.props.withState ? { row, selected: row.getIsSelected() } : { row } })
-            )
+      UseTable(h, { key: "table", props: { features, columns, data: people } }, (table) => {
+        seen.table = table
+        return h.ul.children(
+          table.getRowModel().rows.map((row) =>
+            Row(h, { key: row.id, props: h.props.withState ? { row, selected: row.getIsSelected() } : { row } })
           )
-        }
+        )
       })
   })
 

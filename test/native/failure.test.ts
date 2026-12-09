@@ -23,15 +23,14 @@ const Roster = Html.component({
       props: { features, columns, data: people, getRowId: (row: Person) => row.id },
       fallback: h.props.caught
         ? (failure) => h.output.attr("data-testid", "failed").children(String(Cause.squash(failure.cause)))
-        : undefined,
-      view: (table) => {
-        held.table = table
-        return h.table.children(
-          h.tbody.children(
-            table.getRowModel().rows.map((row) => h.tr.key(row.id).children(h.td.children(row.original.name)))
-          )
+        : undefined
+    }, (table) => {
+      held.table = table
+      return h.table.children(
+        h.tbody.children(
+          table.getRowModel().rows.map((row) => h.tr.key(row.id).children(h.td.children(row.original.name)))
         )
-      }
+      )
     })
 })
 

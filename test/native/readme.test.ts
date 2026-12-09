@@ -30,32 +30,28 @@ export const People = Html.component({ name: "People", model: Schema.Null, messa
   init: () => null,
   update: ($) => $.model,
   view: (h) =>
-    UseTable(h, {
-      key: "people",
-      props: { features, columns, data },
-      view: (table) =>
-        h.table.children(
-          h.thead.children(
-            table.getHeaderGroups().map((group) =>
-              h.tr.key(group.id).children(
-                group.headers.map((header) =>
-                  h.th.key(header.id).on("click", () => {
-                    header.column.toggleSorting()
-                    return undefined
-                  }).children(FlexRender(h, { header }))
-                )
-              )
-            )
-          ),
-          h.tbody.children(
-            table.getRowModel().rows.map((row) =>
-              h.tr.key(row.id).children(
-                row.getAllCells().map((cell) => h.td.key(cell.id).children(FlexRender(h, { cell })))
+    UseTable(h, { key: "people", props: { features, columns, data } }, (table) =>
+      h.table.children(
+        h.thead.children(
+          table.getHeaderGroups().map((group) =>
+            h.tr.key(group.id).children(
+              group.headers.map((header) =>
+                h.th.key(header.id).on("click", () => {
+                  header.column.toggleSorting()
+                  return undefined
+                }).children(FlexRender(h, { header }))
               )
             )
           )
+        ),
+        h.tbody.children(
+          table.getRowModel().rows.map((row) =>
+            h.tr.key(row.id).children(
+              row.getAllCells().map((cell) => h.td.key(cell.id).children(FlexRender(h, { cell })))
+            )
+          )
         )
-    })
+      ))
 })
 
 import { fireEvent, render } from "effect-ui-harness"

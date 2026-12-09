@@ -32,9 +32,8 @@ export const LawGrid = Html.component({
       props: {
         ...tableOptions(narrow, h.props.people),
         initialState: { pagination: { pageIndex: 0, pageSize: h.props.pageSize } }
-      },
-      view: (table) => gridView(h, table)
-    })
+      }
+    }, (table) => gridView(h, table))
 })
 
 const Message = UiSchema.TaggedEnum({ Changed: { key: anyOf<ControlledKey>(), updater: anyOf<Updater<unknown>>() } })
@@ -66,16 +65,15 @@ export const LawOwned = Html.component({
         props: { ...tableOptions(narrow, h.props.people), state: model.state },
         changes: Object.fromEntries(
           controlledKeys.map((key) => [key, (updater: Updater<unknown>) => Message.Changed({ key, updater })])
-        ),
-        view: (table) => {
-          owned.table = table
-          owned.views++
-          if (owned.early) {
-            owned.early = false
-            table.setPageSize(10)
-          }
-          return gridView(h, table)
+        )
+      }, (table) => {
+        owned.table = table
+        owned.views++
+        if (owned.early) {
+          owned.early = false
+          table.setPageSize(10)
         }
+        return gridView(h, table)
       }),
       h.output.attr("data-testid", "owner").children(
         JSON.stringify({
@@ -133,37 +131,31 @@ export const LawSelected = Html.component({
     UseTable(h, {
       key: "table",
       props: model.options,
-      selector: (state) => ({ pageIndex: state.pagination.pageIndex }),
-      view: (table) => {
-        held.table = table
-        held.options = model.options
-        draws.owner++
-        if (!seen.tables.has(table)) {
-          seen.tables.add(table)
-          draws.tables++
-        }
-        if (!seen.states.has(table.state)) {
-          seen.states.add(table.state)
-          draws.states++
-        }
-        return h.div.children(
-          h.output.attr("data-testid", "page-index").children(String(table.state.pageIndex)),
-          table.Subscribe(h, {
-            key: "sorting",
-            selector: (state) => state.sorting.length,
-            view: (count) => {
-              draws.sorting++
-              return h.output.attr("data-testid", "sort-count").children(String(count))
-            }
-          }),
-          Subscribe(h, {
-            key: "atom",
-            source: h.props.second ? sources.b : sources.a,
-            selector: (value) => value * 2,
-            view: (doubled) => h.output.attr("data-testid", "atom").children(String(doubled))
-          })
-        )
+      selector: (state) => ({ pageIndex: state.pagination.pageIndex })
+    }, (table) => {
+      held.table = table
+      held.options = model.options
+      draws.owner++
+      if (!seen.tables.has(table)) {
+        seen.tables.add(table)
+        draws.tables++
       }
+      if (!seen.states.has(table.state)) {
+        seen.states.add(table.state)
+        draws.states++
+      }
+      return h.div.children(
+        h.output.attr("data-testid", "page-index").children(String(table.state.pageIndex)),
+        table.Subscribe(h, { key: "sorting", selector: (state) => state.sorting.length }, (count) => {
+          draws.sorting++
+          return h.output.attr("data-testid", "sort-count").children(String(count))
+        }),
+        Subscribe(h, {
+          key: "atom",
+          source: h.props.second ? sources.b : sources.a,
+          selector: (value) => value * 2
+        }, (doubled) => h.output.attr("data-testid", "atom").children(String(doubled)))
+      )
     })
 })
 
@@ -191,7 +183,8 @@ export const LawFailing = Html.component({
           h.output.attr("data-testid", "caught").children(`${place} caught ${String(Cause.squash(failure.cause))}`)
         : undefined
     return h.div.children(
-      UseTable(h, { key: "other", props: { ...tableOptions(narrow, one) }, view: (table) => h.i.children(String(table.getRowCount())) }),
+      UseTable(h, { key: "other", props: { ...tableOptions(narrow, one) } }, (table) =>
+        h.i.children(String(table.getRowCount()))),
       failingTable(h, failing, catching)
     )
   }
@@ -202,22 +195,16 @@ const failingTable = (
   failing: (place: string) => () => Html.H<never>["span"],
   catching: (place: string) => ((failure: { readonly cause: Cause.Cause<unknown> }) => View.Content<never>) | undefined
 ) =>
-  UseTable(h, {
-      key: "table",
-      props: { ...tableOptions(narrow, one) },
-      fallback: catching("table"),
-      view: (table) =>
-        h.div.attr("data-testid", "drawn").children(
-          failing("table")(),
-          table.Subscribe(h, {
-            key: "subscribe",
-            selector: (state) => state.sorting.length,
-            fallback: catching("subscribe"),
-            view: failing("subscribe")
-          }),
-          Subscribe(h, { key: "source", source: atoms.a, fallback: catching("source"), view: failing("source") })
-        )
-    })
+  UseTable(h, { key: "table", props: { ...tableOptions(narrow, one) }, fallback: catching("table") }, (table) =>
+    h.div.attr("data-testid", "drawn").children(
+      failing("table")(),
+      table.Subscribe(h, {
+        key: "subscribe",
+        selector: (state) => state.sorting.length,
+        fallback: catching("subscribe")
+      }, failing("subscribe")),
+      Subscribe(h, { key: "source", source: atoms.a, fallback: catching("source") }, failing("source"))
+    ))
 
 export const kinds = [
   "text",
@@ -295,31 +282,27 @@ export const LawTemplates = Html.component({
   init: ($) => ({ columns: templateColumns($.props.kinds) }),
   update: ($) => $.model,
   view: (h, model) =>
-    UseTable(h, {
-      key: "table",
-      props: { features, columns: model.columns, data: one },
-      view: (table) =>
-        h.div.children(
-          table.getHeaderGroups()[0]?.headers.map((header) =>
-            h.div.key(header.id).children(
-              h.span.attr("data-slot", "header").children(FlexRender(h, { header })),
-              h.span.attr("data-slot", "footer").children(table.FlexRender(h, { footer: header }))
-            )
-          ),
-          table.getRowModel().rows[0]?.getAllCells().map((cell) =>
-            h.div.key(cell.id).children(
-              h.span.attr("data-slot", "cell").children(FlexRender(h, { cell })),
-              h.span.attr("data-slot", "direct").children(flexRender(h, cell.column.columnDef.cell, cell.getContext())),
-              h.span.attr("data-slot", "aggregated").children(
-                FlexRender(h, { cell: Object.assign(Object.create(cell), { getIsAggregated: () => true }) })
-              ),
-              h.span.attr("data-slot", "placeholder").children(
-                FlexRender(h, {
-                  cell: Object.assign(Object.create(cell), { getIsAggregated: () => false, getIsPlaceholder: () => true })
-                })
-              )
+    UseTable(h, { key: "table", props: { features, columns: model.columns, data: one } }, (table) =>
+      h.div.children(
+        table.getHeaderGroups()[0]?.headers.map((header) =>
+          h.div.key(header.id).children(
+            h.span.attr("data-slot", "header").children(FlexRender(h, { header })),
+            h.span.attr("data-slot", "footer").children(table.FlexRender(h, { footer: header }))
+          )
+        ),
+        table.getRowModel().rows[0]?.getAllCells().map((cell) =>
+          h.div.key(cell.id).children(
+            h.span.attr("data-slot", "cell").children(FlexRender(h, { cell })),
+            h.span.attr("data-slot", "direct").children(flexRender(h, cell.column.columnDef.cell, cell.getContext())),
+            h.span.attr("data-slot", "aggregated").children(
+              FlexRender(h, { cell: Object.assign(Object.create(cell), { getIsAggregated: () => true }) })
+            ),
+            h.span.attr("data-slot", "placeholder").children(
+              FlexRender(h, {
+                cell: Object.assign(Object.create(cell), { getIsAggregated: () => false, getIsPlaceholder: () => true })
+              })
             )
           )
         )
-    })
+      ))
 })

@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import type { AsyncResult } from "effect/reactivity";
 import { Subscription, UiSchema } from "effect/ui";
+import type { View } from "effect/ui";
 export interface Source<Value> {
     readonly get: () => Value;
     readonly subscribe: (listener: (value: Value) => void) => {
@@ -13,6 +14,7 @@ export interface Selection {
     selected: unknown;
     rendered: boolean;
 }
+export type Shown<Parts, Msg, RV = never> = (parts: Parts) => View.Content<NoInfer<Msg>, RV>;
 export declare const Message: UiSchema.TaggedEnum<{
     readonly Notified: Schema.TaggedStruct<"Notified", {}>;
 }>;

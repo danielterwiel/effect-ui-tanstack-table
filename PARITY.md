@@ -20,7 +20,7 @@ Result: **PASS, with 1 original test(s) failing (1 entry in known-failing.json)*
 | Entries in known-failing.json that match no original test | 0 |
 | Of the ported and adapted: skipped or todo in the original too | 0 |
 | Fewer expect calls than the original, reason recorded | 0 |
-| Tests only in the port | 19 |
+| Tests only in the port | 46 |
 | Original lines unchanged, files with a counterpart | 100.0% (1,834 of 1,834) |
 | Problems | 0 |
 
@@ -71,3 +71,4 @@ Original files without tests that have a counterpart in the port.
 | `test/native/table.test.ts` | 9 |
 | `test/native/two-tables.test.ts` | 2 |
 | `test/native/types.test.ts` | 1 |
+| `test/native/view-inference.test-d.ts` | 27 |

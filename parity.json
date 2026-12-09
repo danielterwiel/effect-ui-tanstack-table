@@ -16,7 +16,7 @@
     "knownFailingOutsideOriginals": 0,
     "skippedUpstream": 0,
     "fewerExpectsWithReason": 0,
-    "extraPortTests": 19,
+    "extraPortTests": 46,
     "pairedUpstreamLines": 1834,
     "pairedUnchangedLines": 1834,
     "problems": 0
@@ -863,6 +863,10 @@
     {
       "file": "test/native/types.test.ts",
       "tests": 1
+    },
+    {
+      "file": "test/native/view-inference.test-d.ts",
+      "tests": 27
     }
   ],
   "knownFailingOutsideOriginals": []

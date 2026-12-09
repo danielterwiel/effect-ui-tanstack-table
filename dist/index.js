@@ -77,10 +77,10 @@ var Selecting = Component.define({
 		return select(model.selection);
 	}
 });
-function Subscribe(h, call) {
+function Subscribe(h, call, view) {
 	return Selecting(h, {
 		key: call.key,
-		view: call.view,
+		view,
 		fallback: call.fallback ?? rethrow,
 		props: { input: byReference({
 			source: call.source,
@@ -130,10 +130,10 @@ var makeHandle = ({ options, selector }) => {
 	});
 	Object.assign(table, {
 		FlexRender,
-		Subscribe: (h, call) => Subscribe(h, {
+		Subscribe: (h, call, view) => Subscribe(h, {
 			...call,
 			source: call.source ?? table.store
-		})
+		}, view)
 	});
 	return byReference({
 		table,
@@ -194,9 +194,9 @@ var Binding = Component.define({
 		return handle.parts;
 	}
 });
-var UseTable = (h, call) => Binding(h, {
+var UseTable = (h, call, view) => Binding(h, {
 	key: call.key,
-	view: call.view,
+	view,
 	fallback: call.fallback ?? rethrow,
 	onEmit: (event) => call.changes?.[event.key]?.(event.updater),
 	props: { input: byReference({

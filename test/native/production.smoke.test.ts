@@ -14,28 +14,24 @@ const Sortable = Html.component({
   init: () => null,
   update: ($) => $.model,
   view: (h) =>
-    UseTable(h, {
-      key: "table",
-      props: { features, columns, data: people },
-      view: (table) =>
-        h.table.children(
-          h.thead.children(
-            h.tr.children(
-              table.getHeaderGroups()[0]?.headers.map((header) =>
-                h.th.key(header.id).on("click", () => {
-                  header.column.toggleSorting()
-                  return undefined
-                }).children(FlexRender(h, { header }))
-              )
-            )
-          ),
-          h.tbody.children(
-            table.getRowModel().rows.map((row) =>
-              h.tr.key(row.id).children(row.getAllCells().map((cell) => h.td.key(cell.id).children(FlexRender(h, { cell }))))
+    UseTable(h, { key: "table", props: { features, columns, data: people } }, (table) =>
+      h.table.children(
+        h.thead.children(
+          h.tr.children(
+            table.getHeaderGroups()[0]?.headers.map((header) =>
+              h.th.key(header.id).on("click", () => {
+                header.column.toggleSorting()
+                return undefined
+              }).children(FlexRender(h, { header }))
             )
           )
+        ),
+        h.tbody.children(
+          table.getRowModel().rows.map((row) =>
+            h.tr.key(row.id).children(row.getAllCells().map((cell) => h.td.key(cell.id).children(FlexRender(h, { cell }))))
+          )
         )
-    })
+      ))
 })
 
 describe("UseTable with the scheduling a page gets", () => {
