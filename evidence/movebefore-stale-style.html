@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>running</title>
+<style>
+body { margin: 16px; font: 14px/1.5 system-ui, sans-serif; }
+section { margin: 0 0 12px; }
+section div { padding: 2px 0; }
+output { display: block; font: 12px/1.5 ui-monospace, monospace; white-space: pre; }
+i[data-a="x"] { color: red; }
+div[data-a="on"] span { background: rgb(227, 246, 232); }
+div[data-b="on"] span { background: rgb(227, 246, 232); }
+i[data-c="x"] { color: red; }
+div[data-c="on"] span { background: rgb(227, 246, 232); }
+i[data-d="x"] { color: red; }
+div[data-d="on"] span { background: rgb(227, 246, 232); }
+i[data-e="x"] { color: red; }
+div[data-e="on"] span { background: rgb(227, 246, 232); }
+i.f { color: red; }
+div.f span { background: rgb(227, 246, 232); }
+i[data-g="x"] { color: red; }
+div[data-g="on"] span { background: rgb(227, 246, 232); }
+i[data-h="x"] { color: red; }
+span[data-h="on"] { background: rgb(227, 246, 232); }
+</style>
+</head>
+<body>
+<p>Each case has two rows. The second row gets an attribute (or a class) and is then moved before the first one. Its cell should turn green in every case. The list below says what the browser computed two frames later.</p>
+<section id="a"><div>first</div><div><span>a: attribute, then moveBefore; the sheet also has a rule with that attribute in its last compound</span></div></section>
+<section id="b"><div>first</div><div><span>b: the same, without that other rule</span></div></section>
+<section id="c"><div>first</div><div><span>c: attribute, then insertBefore</span></div></section>
+<section id="d"><div>first</div><div><span>d: attribute, a style read, then moveBefore</span></div></section>
+<section id="e"><div>first</div><div><span>e: moveBefore, then attribute</span></div></section>
+<section id="f"><div>first</div><div><span>f: a class in place of the attribute, then moveBefore</span></div></section>
+<section id="g"><div>first</div><div data-g="on"><span>g: attribute removed, then moveBefore (the cell should lose the green)</span></div></section>
+<section id="h"><div>first</div><div><span>h: the attribute written on the cell itself, then its row moved with moveBefore</span></div></section>
+<output id="result">running</output>
+<script>
+const green = "rgb(227, 246, 232)"
+const none = "rgba(0, 0, 0, 0)"
+const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+const parts = (id) => {
+  const section = document.getElementById(id)
+  const [first, moved] = section.children
+  return { section, first, moved, cell: moved.querySelector("span") }
+}
+const cases = {
+  a: ({ section, first, moved }) => { moved.setAttribute("data-a", "on"); section.moveBefore(moved, first) },
+  b: ({ section, first, moved }) => { moved.setAttribute("data-b", "on"); section.moveBefore(moved, first) },
+  c: ({ section, first, moved }) => { moved.setAttribute("data-c", "on"); section.insertBefore(moved, first) },
+  d: ({ section, first, moved, cell }) => { moved.setAttribute("data-d", "on"); getComputedStyle(cell).backgroundColor; section.moveBefore(moved, first) },
+  e: ({ section, first, moved }) => { section.moveBefore(moved, first); moved.setAttribute("data-e", "on") },
+  f: ({ section, first, moved }) => { moved.classList.add("f"); section.moveBefore(moved, first) },
+  g: ({ section, first, moved }) => { moved.removeAttribute("data-g"); section.moveBefore(moved, first) },
+  h: ({ section, first, moved, cell }) => { cell.setAttribute("data-h", "on"); section.moveBefore(moved, first) }
+}
+const expected = { a: green, b: green, c: green, d: green, e: green, f: green, g: none, h: green }
+const run = async () => {
+  const result = document.getElementById("result")
+  if (typeof Element.prototype.moveBefore !== "function") {
+    result.textContent = "this browser has no moveBefore"
+    document.title = "no moveBefore"
+    return
+  }
+  await frames()
+  const held = Object.fromEntries(Object.keys(cases).map((id) => [id, parts(id)]))
+  for (const id of Object.keys(cases)) cases[id](held[id])
+  await frames()
+  const lines = Object.keys(cases).map((id) => {
+    const computed = getComputedStyle(held[id].cell).backgroundColor
+    return `${id}: ${computed === expected[id] ? "fresh" : "STALE"} (computed ${computed}, expected ${expected[id]})`
+  })
+  result.textContent = `${lines.join("\n")}\n${navigator.userAgent}`
+  document.title = lines.map((line) => line.slice(0, 8)).join(" ")
+}
+run()
+</script>
+</body>
+</html>

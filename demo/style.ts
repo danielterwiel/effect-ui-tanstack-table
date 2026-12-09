@@ -12,7 +12,7 @@ th { background: #eef0f4; }
 th[aria-sort=ascending], th[aria-sort=descending] { background: #dbe7ff; }
 th[data-pinned=start], td[data-cell=age] strong { color: #7a3e00; }
 tr[data-selected=true] td { background: #fff6d6; }
-tr[data-pinned=top] td { background: #e3f6e8; }
+tr[data-pinned=top] { background: #e3f6e8; }
 tr[data-depth="1"] td[data-cell] { padding-left: 28px; }
 [data-status] { padding: 1px 8px; border-radius: 10px; background: #e6e8ee; }
 [data-status=single] { background: #d9f2e1; }
