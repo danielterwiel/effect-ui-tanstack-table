@@ -13,7 +13,7 @@ import {
   tableFeatures,
   tableOptions,
   UseTable
-} from "effect-ui-tanstack-table"
+} from "@danielterwiel/effect-ui-tanstack-table"
 import type {
   ColumnDef,
   EffectTable,
@@ -22,7 +22,7 @@ import type {
   SortingState,
   TableState,
   Updater
-} from "effect-ui-tanstack-table"
+} from "@danielterwiel/effect-ui-tanstack-table"
 
 interface Person {
   readonly name: string

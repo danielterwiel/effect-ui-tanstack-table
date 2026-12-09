@@ -10,7 +10,7 @@
       "vitest/globals"
     ],
     "paths": {
-      "effect-ui-tanstack-table": [
+      "@danielterwiel/effect-ui-tanstack-table": [
         "./src/index.ts"
       ],
       "@testing-library/react": [

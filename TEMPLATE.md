@@ -45,7 +45,7 @@ Every report uses paths relative to the repository root. None holds a date, so a
 
 | Script | Does | Writes | Fails when |
 | --- | --- | --- | --- |
-| `typecheck` | the TypeScript 7 compiler on `tsconfig.json` (tooling), `tsconfig.build.json` (`src/`) and `tsconfig.test.json` (tests, harness, laws) | nothing | any error |
+| `typecheck` | the TypeScript 7 compiler on `tsconfig.json` (tooling), `tsconfig.build.json` (`src/`), `tsconfig.test.json` (tests, harness, laws), `tsconfig.upstream.json` (the upstream tests) and `tsconfig.dist.json` (the type tests of what a `view` receives, against the built declarations in `dist/`) | nothing | any error |
 | `test` | every test of every project: `port` (`test/`), `harness` (`harness/test/`), `kit` and `kit-dom` (the tooling's own tests). Prints the known-failing tests, then the counts in total and per project; the `port` line is the number to report for Gate 1. Takes no argument. | `.cache/` only | the failing tests are not exactly the ones in `known-failing.json`; see "Known-failing tests" |
 | `known-failing` | prints the ledger and checks the README section "Upstream tests that fail" against it. `--write` rewrites that section. | with `--write`: `README.md` | the ledger is not valid, or the section names other tests |
 | `test:port` | plain `vitest run` on `test/`, for while you work. Red as long as one test fails, listed or not. | nothing | any test fails |
@@ -53,7 +53,7 @@ Every report uses paths relative to the repository root. None holds a date, so a
 | `parity` | compares `upstream/` with `test/` | `PARITY.md`, `parity.json` | see "Parity" |
 | `build` | `src/` to `dist/`: JavaScript by vite, declarations by `tsc`, CSS copied | `dist/` | see "Build" |
 | `loc` | per file under `src/`: types and comments erased, blank lines dropped. `--json` for data. | prints | a file does not compile |
-| `check` | `typecheck`, `test`, `parity`, `build` | as above | any of them fails |
+| `check` | `typecheck`, `build`, `test`, `parity`; the build comes before the tests, as the test of the README's usage example runs against `dist/` | as above | any of them fails |
 | `oracle` | React original and port in Chromium, compared after every step. `--seed <n>`. | `ORACLE.md`, `oracle.json` | any mismatch or problem |
 | `screens` | screenshots of both sides at named states through `agent-browser` | `evidence/*.png`, `evidence/SCREENS.md`, `evidence/screens.json` | a pair differs beyond its allowance |
 | `check:browser` | `oracle`, then `screens` | as above | |
