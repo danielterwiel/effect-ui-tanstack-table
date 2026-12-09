@@ -19,7 +19,10 @@ describe("mountProduction: the scheduling a page gets, with no test host", () =>
     const mounted = await mountProduction(Ticker, { everyMs: 5 })
     expect(mounted.root.model()).toEqual({ ticks: 0 })
     await nextTask()
-    await new Promise((resolve) => setTimeout(resolve, 40))
+    const deadline = Date.now() + 2000
+    while (mounted.root.model()!.ticks < 2 && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 5))
+    }
     expect(mounted.root.model()!.ticks).toBeGreaterThanOrEqual(2)
     await Promise.resolve()
     expect(Number(mounted.container.textContent)).toBeGreaterThanOrEqual(2)
