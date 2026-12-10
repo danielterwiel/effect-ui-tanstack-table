@@ -1,5 +1,5 @@
 {
-  "run": "db91146d7512",
+  "run": "caff6af574ca",
   "inputs": "4 source files, 2 oracle files, 0 ordinary test files, 0 authored mutants, seed 1, pool threads",
   "seed": 1,
   "sources": [
@@ -23,10 +23,10 @@
       "skipped": 0
     }
   ],
-  "total": 223,
-  "killed": 182,
+  "total": 227,
+  "killed": 186,
   "outcomes": {
-    "killed": 182,
+    "killed": 186,
     "setup-error": 5,
     "unreached": 1,
     "survived": 35
@@ -200,7 +200,7 @@
     {
       "id": "UseTable.ts:M2",
       "source": "src/UseTable.ts",
-      "line": 73,
+      "line": 75,
       "function": "Message",
       "operator": "field-drop",
       "original": "Notified: {}",
@@ -211,7 +211,7 @@
     {
       "id": "UseTable.ts:M4",
       "source": "src/UseTable.ts",
-      "line": 73,
+      "line": 75,
       "function": "Message",
       "operator": "field-drop",
       "original": "key: Schema.String",
@@ -222,7 +222,7 @@
     {
       "id": "UseTable.ts:M5",
       "source": "src/UseTable.ts",
-      "line": 73,
+      "line": 75,
       "function": "Message",
       "operator": "field-drop",
       "original": "updater: anyOf<unknown>()",
@@ -233,7 +233,7 @@
     {
       "id": "UseTable.ts:M6",
       "source": "src/UseTable.ts",
-      "line": 73,
+      "line": 75,
       "function": "Message",
       "operator": "value-undefined",
       "original": "anyOf<unknown>()",
@@ -244,7 +244,7 @@
     {
       "id": "UseTable.ts:M9",
       "source": "src/UseTable.ts",
-      "line": 75,
+      "line": 77,
       "function": "Event",
       "operator": "field-drop",
       "original": "key: Schema.String",
@@ -255,7 +255,7 @@
     {
       "id": "UseTable.ts:M10",
       "source": "src/UseTable.ts",
-      "line": 75,
+      "line": 77,
       "function": "Event",
       "operator": "field-drop",
       "original": "updater: anyOf<unknown>()",
@@ -266,7 +266,7 @@
     {
       "id": "UseTable.ts:M11",
       "source": "src/UseTable.ts",
-      "line": 75,
+      "line": 77,
       "function": "Event",
       "operator": "value-undefined",
       "original": "anyOf<unknown>()",
@@ -277,7 +277,7 @@
     {
       "id": "UseTable.ts:M25",
       "source": "src/UseTable.ts",
-      "line": 99,
+      "line": 101,
       "function": "reporting",
       "operator": "value-undefined",
       "original": "identityOf(handle)",
@@ -286,9 +286,9 @@
       "detail": null
     },
     {
-      "id": "UseTable.ts:M49",
+      "id": "UseTable.ts:M53",
       "source": "src/UseTable.ts",
-      "line": 125,
+      "line": 134,
       "function": "makeHandle",
       "operator": "field-drop",
       "original": "selector",
@@ -297,9 +297,9 @@
       "detail": null
     },
     {
-      "id": "UseTable.ts:M50",
+      "id": "UseTable.ts:M54",
       "source": "src/UseTable.ts",
-      "line": 126,
+      "line": 135,
       "function": "makeHandle",
       "operator": "field-drop",
       "original": "selected: undefined",
@@ -308,9 +308,9 @@
       "detail": null
     },
     {
-      "id": "UseTable.ts:M51",
+      "id": "UseTable.ts:M55",
       "source": "src/UseTable.ts",
-      "line": 127,
+      "line": 136,
       "function": "makeHandle",
       "operator": "field-drop",
       "original": "rendered: false",
@@ -319,9 +319,9 @@
       "detail": null
     },
     {
-      "id": "UseTable.ts:M52",
+      "id": "UseTable.ts:M56",
       "source": "src/UseTable.ts",
-      "line": 127,
+      "line": 136,
       "function": "makeHandle",
       "operator": "bool-flip",
       "original": "false",
@@ -330,9 +330,9 @@
       "detail": null
     },
     {
-      "id": "UseTable.ts:M55",
+      "id": "UseTable.ts:M59",
       "source": "src/UseTable.ts",
-      "line": 130,
+      "line": 139,
       "function": "makeHandle",
       "operator": "field-drop",
       "original": "send: undefined",
@@ -341,9 +341,9 @@
       "detail": null
     },
     {
-      "id": "UseTable.ts:M56",
+      "id": "UseTable.ts:M60",
       "source": "src/UseTable.ts",
-      "line": 131,
+      "line": 140,
       "function": "makeHandle",
       "operator": "field-drop",
       "original": "options: undefined",
@@ -352,9 +352,9 @@
       "detail": null
     },
     {
-      "id": "UseTable.ts:M57",
+      "id": "UseTable.ts:M61",
       "source": "src/UseTable.ts",
-      "line": 132,
+      "line": 141,
       "function": "makeHandle",
       "operator": "field-drop",
       "original": "parts: undefined",
@@ -363,9 +363,9 @@
       "detail": null
     },
     {
-      "id": "UseTable.ts:M60",
+      "id": "UseTable.ts:M64",
       "source": "src/UseTable.ts",
-      "line": 138,
+      "line": 147,
       "function": "Binding",
       "operator": "field-drop",
       "original": "props: anyOf<{ readonly input: Input }>()",
@@ -374,9 +374,9 @@
       "detail": null
     },
     {
-      "id": "UseTable.ts:M61",
+      "id": "UseTable.ts:M65",
       "source": "src/UseTable.ts",
-      "line": 138,
+      "line": 147,
       "function": "Binding",
       "operator": "value-undefined",
       "original": "anyOf<{ readonly input: Input }>()",
@@ -385,9 +385,9 @@
       "detail": null
     },
     {
-      "id": "UseTable.ts:M62",
+      "id": "UseTable.ts:M66",
       "source": "src/UseTable.ts",
-      "line": 139,
+      "line": 148,
       "function": "Binding",
       "operator": "field-drop",
       "original": "model: Schema.Struct({ handle: anyOf<Handle>(), tick: Schema.Number })",
@@ -396,9 +396,9 @@
       "detail": null
     },
     {
-      "id": "UseTable.ts:M63",
+      "id": "UseTable.ts:M67",
       "source": "src/UseTable.ts",
-      "line": 139,
+      "line": 148,
       "function": "Binding",
       "operator": "value-undefined",
       "original": "Schema.Struct({ handle: anyOf<Handle>(), tick: Schema.Number })",
@@ -407,9 +407,9 @@
       "detail": null
     },
     {
-      "id": "UseTable.ts:M64",
+      "id": "UseTable.ts:M68",
       "source": "src/UseTable.ts",
-      "line": 139,
+      "line": 148,
       "function": "Binding",
       "operator": "field-drop",
       "original": "handle: anyOf<Handle>()",
@@ -418,9 +418,9 @@
       "detail": null
     },
     {
-      "id": "UseTable.ts:M65",
+      "id": "UseTable.ts:M69",
       "source": "src/UseTable.ts",
-      "line": 139,
+      "line": 148,
       "function": "Binding",
       "operator": "value-undefined",
       "original": "anyOf<Handle>()",
@@ -429,9 +429,9 @@
       "detail": "Cannot read properties of undefined (reading 'ast')"
     },
     {
-      "id": "UseTable.ts:M66",
+      "id": "UseTable.ts:M70",
       "source": "src/UseTable.ts",
-      "line": 139,
+      "line": 148,
       "function": "Binding",
       "operator": "field-drop",
       "original": "tick: Schema.Number",
@@ -440,9 +440,9 @@
       "detail": null
     },
     {
-      "id": "UseTable.ts:M67",
+      "id": "UseTable.ts:M71",
       "source": "src/UseTable.ts",
-      "line": 140,
+      "line": 149,
       "function": "Binding",
       "operator": "field-drop",
       "original": "message: Message",
@@ -451,9 +451,9 @@
       "detail": null
     },
     {
-      "id": "UseTable.ts:M68",
+      "id": "UseTable.ts:M72",
       "source": "src/UseTable.ts",
-      "line": 141,
+      "line": 150,
       "function": "Binding",
       "operator": "field-drop",
       "original": "events: Event",
@@ -462,9 +462,9 @@
       "detail": null
     },
     {
-      "id": "UseTable.ts:M77",
+      "id": "UseTable.ts:M81",
       "source": "src/UseTable.ts",
-      "line": 145,
+      "line": 154,
       "function": "tick",
       "operator": "arithmetic-swap",
       "original": "+",
@@ -473,9 +473,9 @@
       "detail": null
     },
     {
-      "id": "UseTable.ts:M113",
+      "id": "UseTable.ts:M117",
       "source": "src/UseTable.ts",
-      "line": 187,
+      "line": 196,
       "function": "onEmit",
       "operator": "optional-chain",
       "original": "?.",

@@ -10,7 +10,7 @@
 | Licence | MIT |
 | Fetched on | 2026-12-08 |
 
-The framework-neutral core is a dependency, not a copy: `@tanstack/table-core` 9.3.1 (the version `@tanstack/react-table` 9.3.1 depends on) and `@tanstack/store` 0.11.2 (the framework-neutral part of `@tanstack/react-store`, which the React package uses for its atoms), both pinned exactly.
+The framework-neutral core is a dependency, not a copy: `@tanstack/table-core` 9.3.1 (the version `@tanstack/react-table` 9.3.1 depends on) and `@tanstack/store` (the framework-neutral part of `@tanstack/react-store`, which the React package uses for its atoms). The core is pinned exactly; the store has the core's own range, `^0.11.2`, so that a project gets one copy, and the lockfile holds 0.11.3.
 
 ## What was taken
 

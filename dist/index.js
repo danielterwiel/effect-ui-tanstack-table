@@ -2,9 +2,10 @@ import { constructTable } from "@tanstack/table-core";
 import { Component, Subscription, UiSchema, View } from "effect/ui";
 import { FlexRender as FlexRender$1, flexRender as flexRender$1 } from "@tanstack/table-core/flex-render";
 import { Cause, Equal, Schema } from "effect";
-import { batch, createAtom, shallow } from "@tanstack/store";
+import { shallow } from "@tanstack/store";
 import { renderPhaseReactivity } from "@tanstack/table-core/reactivity";
 import { table_publishExternalState, table_setOptions } from "@tanstack/table-core/static-functions";
+import { storeReactivityBindings } from "@tanstack/table-core/store-reactivity-bindings";
 export * from "@tanstack/table-core";
 // src/FlexRender.ts
 var content = (h, rendered) => {
@@ -117,13 +118,15 @@ var reporting = (handle) => Subscription.direct("changes", identityOf(handle), n
 		start: () => handle.pending.splice(0).forEach((message) => controls.emit(message))
 	};
 });
+var coreStore = storeReactivityBindings();
+var createAtomOfTheCore = ((value, options) => typeof value === "function" ? coreStore.createReadonlyAtom(value, options) : coreStore.createWritableAtom(value, options));
 var makeHandle = ({ options, selector }) => {
 	const table = constructTable({
 		...options,
 		features: {
 			coreReactivityFeature: renderPhaseReactivity({
-				createAtom,
-				batch
+				createAtom: createAtomOfTheCore,
+				batch: coreStore.batch
 			}),
 			...options.features
 		}

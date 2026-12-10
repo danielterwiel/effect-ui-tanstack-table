@@ -2,11 +2,13 @@ import { Schema } from "effect"
 import type { AsyncResult } from "effect/reactivity"
 import { Component, Subscription, UiSchema } from "effect/ui"
 import type { View } from "effect/ui"
-import { batch, createAtom, shallow } from "@tanstack/store"
+import { shallow } from "@tanstack/store"
 import { constructTable } from "@tanstack/table-core"
 import type { CellData, RowData, Table, TableFeatures, TableOptions, TableState, Updater } from "@tanstack/table-core"
 import { renderPhaseReactivity } from "@tanstack/table-core/reactivity"
+import type { RenderPhaseReactivityPrimitives, TableAtomOptions } from "@tanstack/table-core/reactivity"
 import { table_publishExternalState, table_setOptions } from "@tanstack/table-core/static-functions"
+import { storeReactivityBindings } from "@tanstack/table-core/store-reactivity-bindings"
 import { anyOf, byReference, identityOf, rethrow, select, watching } from "./binding.ts"
 import type { Selection, Shown } from "./binding.ts"
 import { FlexRender } from "./FlexRender.ts"
@@ -106,10 +108,17 @@ const reporting = (handle: Handle): Subscription.Subscription<typeof Message.Typ
     }
   })
 
+const coreStore = storeReactivityBindings()
+
+const createAtomOfTheCore = ((value: unknown, options?: TableAtomOptions<unknown>) =>
+  typeof value === "function"
+    ? coreStore.createReadonlyAtom(value as () => unknown, options)
+    : coreStore.createWritableAtom(value, options)) as RenderPhaseReactivityPrimitives["createAtom"]
+
 const makeHandle = ({ options, selector }: Input): Handle => {
   const table = constructTable<any, any>({
     ...options,
-    features: { coreReactivityFeature: renderPhaseReactivity({ createAtom, batch }), ...options.features }
+    features: { coreReactivityFeature: renderPhaseReactivity({ createAtom: createAtomOfTheCore, batch: coreStore.batch }), ...options.features }
   })
   Object.assign(table, {
     FlexRender,

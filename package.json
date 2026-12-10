@@ -63,7 +63,7 @@
     "gap": "node scripts/gap.ts"
   },
   "dependencies": {
-    "@tanstack/store": "0.11.2",
+    "@tanstack/store": "^0.11.2",
     "@tanstack/table-core": "9.3.1"
   },
   "peerDependencies": {
@@ -71,7 +71,7 @@
   },
   "devDependencies": {
     "@tanstack/oracles": "0.0.1",
-    "@tanstack/react-store": "0.11.2",
+    "@tanstack/react-store": "0.11.4",
     "@tanstack/react-table": "9.3.1",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "7.0.1",
